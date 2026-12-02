@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="ko" data-font-scale="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
+  <title>뉴욕 임원 출장 가이드 | The AI Summit New York 2026</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --base-size: 18px;
+      --title-size: 22px;
+      --sub-size: 16px;
+      --bg-canvas: #F7F5F0;
+      --card-bg: #FFFFFF;
+      --ink-main: #1A202C;
+      --ink-muted: #4A5568;
+      --navy: #1B365D;
+      --navy-light: #EBF0F7;
+      --alert-red: #9B2C2C;
+      --alert-bg: #FFF5F5;
+      --gold: #975A16;
+      --gold-bg: #FEFCBF;
+      --emerald: #047857;
+      --emerald-bg: #ECFDF5;
+      --border-soft: #E2DFD7;
+    }
+
+    html[data-font-scale="large"] {
+      --base-size: 20px;
+      --title-size: 24px;
+      --sub-size: 18px;
+    }
+
+    html[data-font-scale="xlarge"] {
+      --base-size: 22px;
+      --title-size: 26px;
+      --sub-size: 19px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Inter", sans-serif;
+      font-size: var(--base-size);
+      line-height: 1.65;
+      padding-bottom: 96px;
+      overflow-x: hidden;
+    }
+
+    .text-base-dyn { font-size: var(--base-size); line-height: 1.65; }
+    .text-title-dyn { font-size: var(--title-size); line-height: 1.35; }
+    .text-sub-dyn { font-size: var(--sub-size); line-height: 1.5; }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(27, 54, 93, 0.05);
+    }
+
+    .btn-primary {
+      background-color: var(--navy);
+      color: #FFFFFF;
+      min-height: 48px;
+      border-radius: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:active { transform: scale(0.98); background-color: #132744; }
+
+    .btn-secondary {
+      background-color: #FFFFFF;
+      color: var(--navy);
+      border: 1.5px solid var(--navy);
+      min-height: 48px;
+      border-radius: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      transition: background-color 0.15s ease;
+    }
+    .btn-secondary:active { background-color: var(--navy-light); }
+
+    .pill-btn {
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      border: 1.5px solid #CBD5E0;
+      background: #FFFFFF;
+      color: #2D3748;
+      font-weight: 600;
+      font-size: var(--sub-size);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .pill-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1.5px solid var(--border-soft);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+      z-index: 900;
+    }
+
+    .nav-btn {
+      min-height: 68px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: #4A5568;
+      font-weight: 600;
+      font-size: 13px;
+      border-top: 3px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-btn.active {
+      color: var(--navy);
+      border-top-color: var(--navy);
+      background-color: #F4F7FB;
+    }
+
+    #nyc-map {
+      width: 100%;
+      height: 400px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      z-index: 10;
+    }
+
+    .leaflet-popup-content {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 14px;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .toast-banner {
+      position: fixed;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1A202C;
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      z-index: 1200;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast-banner.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <!-- 상단 고정 헤더 -->
+  <header class="sticky top-0 z-50 bg-[#1B365D] text-white shadow-md">
+    <div class="max-w-2xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <p class="text-xs tracking-wide text-blue-200 font-semibold">2026.12.08(화) – 12.11(금) · 임원 4인 전용</p>
+          <h1 class="text-lg sm:text-xl font-bold leading-tight">뉴욕 AI 서밋 출장 도우미</h1>
+        </div>
+        <!-- 글씨 크기 조절 -->
+        <div class="flex items-center bg-[#122645] rounded-xl p-1 gap-1" role="group" aria-label="글씨 크기 조절">
+          <button type="button" data-font-btn="normal" class="font-scale-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-[#1B365D]">보통</button>
+          <button type="button" data-font-btn="large" class="font-scale-btn px-2.5 py-1.5 rounded-lg text-sm font-bold text-blue-100">크게</button>
+          <button type="button" data-font-btn="xlarge" class="font-scale-btn px-2.5 py-1.5 rounded-lg text-base font-bold text-blue-100">최대</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 알림 토스트 -->
+  <div id="toast" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="max-w-2xl mx-auto px-4 pt-4 pb-6 space-y-5">
+
+    <!-- ==================== TAB 1: 일정·동선 ==================== -->
+    <section id="tab-schedule" class="tab-panel space-y-5">
+      <!-- 핵심 요약 배너 -->
+      <div class="card p-5 border-l-4 border-l-[#1B365D]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF0F7] text-[#1B365D] font-bold text-sub-dyn">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i> 출장 핵심 정보
+          </span>
+          <span class="text-sub-dyn font-semibold text-[#4A5568]">뉴욕 12월 평균 1~7°C</span>
+        </div>
+        <div class="space-y-2.5 text-base-dyn">
+          <p><strong class="text-[#1B365D]">행사명:</strong> The AI Summit New York 2026 (<a href="https://newyork.theaisummit.com/" target="_blank" rel="noopener" class="underline text-blue-800">공식 안내</a>)</p>
+          <p><strong class="text-[#1B365D]">행사장:</strong> Javits Center (429 11th Ave) — 숙소에서 도보 12분</p>
+          <p><strong class="text-[#1B365D]">숙소:</strong> Arlo Midtown (351 W 38th St) — 전화 <a href="tel:+12123437000" class="underline text-blue-800">212-343-7000</a></p>
+          <p><strong class="text-[#1B365D]">항공편:</strong> 12/8(화) 10:00 JFK 도착 → 12/11(금) 12:00 JFK 출발</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4">
+          <button type="button" class="btn-primary w-full show-card-btn"
+            data-title="숙소 주소 (기사님께 보여주기)"
+            data-en="Please take us to Arlo Midtown Hotel."
+            data-addr="351 West 38th Street, New York, NY 10018 (Between 8th & 9th Ave)"
+            data-sub="알로 미드타운 호텔로 가 주세요 (8번가와 9번가 사이)">
+            <i data-lucide="car" class="w-5 h-5"></i> 호텔 주소 크게 보기
+          </button>
+          <button type="button" class="btn-secondary w-full show-card-btn"
+            data-title="행사장 주소 (기사님께 보여주기)"
+            data-en="Please take us to the Javits Center Main Entrance."
+            data-addr="429 11th Avenue, New York, NY 10001"
+            data-sub="재비츠 센터 정문으로 가 주세요">
+            <i data-lucide="building-2" class="w-5 h-5"></i> 행사장 주소 크게 보기
+          </button>
+        </div>
+      </div>
+
+      <!-- 일자별 선택 버튼 -->
+      <div>
+        <h2 class="text-title-dyn font-bold text-[#1B365D] mb-2.5">일자별 동선 안내</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="day-selector">
+          <button type="button" class="pill-btn active w-full text-center" data-day="day1">1일차 · 12/8(화)</button>
+          <button type="button" class="pill-btn w-full text-center" data-day="day2">2일차 · 12/9(수)</button>
+          <button type="button" class="pill-btn w-full text-center" data-day="day3">3일차 · 12/10(목)</button>
+          <button type="button" class="pill-btn w-full text-center" data-day="day4">4일차 · 12/11(금)</button>
+        </div>
+      </div>
+
+      <!-- 선택된 일자의 타임라인 렌더링 영역 -->
+      <div id="day-timeline" class="space-y-4"></div>
+
+      <!-- 행사장 및 주변 필수 특이사항 -->
+      <div class="card p-5 space-y-4">
+        <h2 class="text-title-dyn font-bold text-[#9B2C2C] flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i> 행사장·숙소 주변 필수 유의사항
+        </h2>
+
+        <div class="p-4 rounded-xl bg-[#FFF5F5] border border-red-200 space-y-2">
+          <h3 class="font-bold text-[#9B2C2C]">1. 공항 이동 시 4인 + 대형 가방 주의</h3>
+          <p class="text-base-dyn">임원 네 분과 대형 여행가방 4개는 일반 세단형 옐로캡이나 UberX에 모두 싣기 어렵습니다. JFK 공식 택시 승강장에서 안내 직원에게 <strong>미니밴 옐로캡(5인승, 추가 요금 없음)</strong>을 요청하시거나 <strong>UberXL / 대형 SUV</strong>를 이용하시기 바랍니다. 옐로캡 정액 기본요금은 $70이며, 통행료·할증료·팁 포함 실결제액은 약 <strong>$95~$110</strong> 수준입니다.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-[#F8FAFC] border border-slate-200 space-y-2">
+          <h3 class="font-bold text-[#1B365D]">2. 재비츠 센터(Javits Center) 현장 특이사항</h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-base-dyn">
+            <li><strong>공식 행사 시간:</strong> 12/9(수) 08:00~18:30 (네트워킹 포함), 12/10(목) 08:00~16:30입니다. 7,500명 이상이 참석하는 대형 행사이므로 오전 8시 15분 전 도착을 권장합니다.</li>
+            <li><strong>코트·짐 보관:</strong> 1층(Level 1)에 코트 보관소가 있으나 행사별 운영 여부와 유료 기준이 다르며, 대형 여행가방용 공용 사물함은 없습니다. 두꺼운 외투 외 큰 짐은 호텔에 보관하고 이동하십시오.</li>
+            <li><strong>재입장(Re-entry) 확인:</strong> 점심 식사를 위해 외부로 나가기 전 출입구 안내 직원에게 배지 스캔 재입장 가능 여부를 반드시 확인하시기 바랍니다.</li>
+            <li><strong>편의시설:</strong> 공용 구역 무료 Wi-Fi, 1층 Chase ATM, 2층 남쪽 통로(South Concourse) 충전소, 화장실 인근 무료 정수기가 있으며 건물 전체가 금연(전자담배 포함) 구역입니다.</li>
+          </ul>
+        </div>
+
+        <div class="p-4 rounded-xl bg-[#FFFBEB] border border-amber-200 space-y-2">
+          <h3 class="font-bold text-[#975A16]">3. 숙소(알로 미드타운) 주변 및 12월 날씨 주의</h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-base-dyn">
+            <li><strong>포트 오소리티 터미널 인근 야간 주의:</strong> 호텔에서 북동쪽 도보 4분 거리(8번가 40~42가)에 대형 버스 터미널이 있어 야간에는 다소 혼잡합니다. 저녁 이동 시에는 서쪽 <strong>9·10번가(헬스 키친·허드슨 야드)</strong> 방향을 이용하시거나 택시를 타시는 것이 안전하고 쾌적합니다.</li>
+            <li><strong>12월 뉴욕 강풍·체감온도:</strong> 평균 1~7°C이지만 허드슨강과 고층 빌딩 사이로 바람이 매우 강하게 붑니다. 재비츠 센터까지 도보 12분 구간은 바람이 차므로 방풍 코트·목도리·장갑·방수 신발을 갖추시고, 실내는 난방이 강하니 벗기 쉬운 겹쳐 입기를 권장합니다.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 지도 ==================== -->
+    <section id="tab-map" class="tab-panel hidden space-y-4">
+      <div class="card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-title-dyn font-bold text-[#1B365D]">핵심 동선 및 주변 지도</h2>
+          <div class="flex gap-2">
+            <button type="button" id="zoom-midtown" class="px-3 py-2 rounded-lg bg-[#EBF0F7] text-[#1B365D] font-bold text-sm">미드타운 집중</button>
+            <button type="button" id="zoom-all" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm">JFK 포함 전체</button>
+          </div>
+        </div>
+
+        <!-- 카테고리 필터 -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="map-filters">
+          <button type="button" class="pill-btn active" data-map-filter="all">전체 보기</button>
+          <button type="button" class="pill-btn" data-map-filter="core">핵심 동선</button>
+          <button type="button" class="pill-btn" data-map-filter="dining">추천 식당</button>
+          <button type="button" class="pill-btn" data-map-filter="wrapup">랩업 카페</button>
+          <button type="button" class="pill-btn" data-map-filter="insight">영감의 공간</button>
+        </div>
+
+        <!-- Leaflet 지도 컨테이너 -->
+        <div id="nyc-map" aria-label="뉴욕 출장 동선 지도"></div>
+
+        <!-- 범례 -->
+        <div class="flex flex-wrap gap-3 text-sm font-semibold text-[#4A5568] pt-1">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#1B365D] inline-block"></span>핵심(공항·호텔·행사장)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#B45309] inline-block"></span>추천 식당</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#047857] inline-block"></span>랩업 카페</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#6B21A8] inline-block"></span>영감의 공간</span>
+        </div>
+      </div>
+
+      <!-- 지도 연동 장소 목록 -->
+      <div class="space-y-3">
+        <p class="text-sub-dyn font-semibold text-[#4A5568]">아래 장소를 누르시면 지도에서 위치가 표시되며, 구글 지도로 바로 길찾기를 열 수 있습니다.</p>
+        <div id="map-place-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 호텔·식당 ==================== -->
+    <section id="tab-dining" class="tab-panel hidden space-y-5">
+      <!-- 호텔 내 다이닝 -->
+      <div class="card p-5 space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-sm font-bold text-[#1B365D] bg-[#EBF0F7] px-2.5 py-1 rounded-md">숙소 내부 시설</span>
+            <h2 class="text-title-dyn font-bold text-[#1B365D] mt-1.5">알로 미드타운 내 식당·바·카페</h2>
+            <p class="text-sub-dyn text-[#4A5568]">351 West 38th Street · <a href="https://arlohotels.com/midtown/eat-and-drink/" target="_blank" rel="noopener" class="underline text-blue-800">호텔 공식 다이닝 안내</a></p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="p-4 rounded-xl border border-slate-200 bg-[#FAFAF8]">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="font-bold text-[#1B365D]">Altair Restaurant NYC (시그니처 레스토랑)</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-sm font-bold bg-[#ECFDF5] text-[#047857]">평점 4.8 · 매일 07:00~23:00</span>
+            </div>
+            <p class="text-base-dyn mt-1.5">호텔 로비 안쪽에 위치한 고급 다이닝 공간으로 조식·브런치·점심·저녁 모두 가능합니다. 농어 요리(Sea Bass), 행어 스테이크, 버섯 라비올리, 조식 팬케이크와 아보카도 토스트가 호평을 받습니다.</p>
+            <p class="text-sub-dyn text-[#4A5568] mt-1"><strong>예상 비용:</strong> 1인 $50~$100 (저녁 기준) · <a href="https://www.altairnyc.com/" target="_blank" rel="noopener" class="underline text-blue-800">공식 홈페이지</a></p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-[#FAFAF8]">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="font-bold text-[#1B365D]">The Bar Room at Altair (로비 바)</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-sm font-bold bg-[#EBF0F7] text-[#1B365D]">저녁 칵테일·가벼운 안주</span>
+            </div>
+            <p class="text-base-dyn mt-1.5">알테어 레스토랑과 연결된 세련된 바 라운지입니다. 행사 종료 후 외부 이동 없이 네 분이서 가볍게 와인이나 칵테일 한 잔과 스몰 플레이트를 곁들이기에 편리합니다.</p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-[#FAFAF8]">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="font-bold text-[#1B365D]">Café at Altair (로비 카페)</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-sm font-bold bg-[#ECFDF5] text-[#047857]">매일 06:30~23:00</span>
+            </div>
+            <p class="text-base-dyn mt-1.5">오전 6시 30분부터 문을 열어 오전 8시 서밋 출발 전 커피와 페이스트리, 간편 조식(07:00~11:00)을 챙기기에 가장 효율적입니다.</p>
+          </div>
+
+          <div class="p-4 rounded-xl border border-red-200 bg-[#FFF5F5]">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="font-bold text-[#9B2C2C]">ART Midtown (26층 루프탑 바)</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-sm font-bold bg-red-100 text-[#9B2C2C]">동계 휴장 (이용 불가)</span>
+            </div>
+            <p class="text-base-dyn mt-1.5">26층 야외 루프탑 바는 <strong>겨울 시즌 휴장(2027 시즌 재개장 예정)</strong> 상태입니다. 출장 기간 중 방문이 불가하오니 헛걸음하지 않으시도록 유의하시기 바랍니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 인근 추천 식당 (퀴진별) -->
+      <div class="space-y-3">
+        <div>
+          <h2 class="text-title-dyn font-bold text-[#1B365D]">행사장·호텔 인근 추천 식당</h2>
+          <p class="text-sub-dyn text-[#4A5568]">임원 4인 식사 기준, 평점과 접근성을 검증한 식당입니다. 저녁 식사는 사전 예약을 권장드립니다.</p>
+        </div>
+
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="cuisine-filters">
+          <button type="button" class="pill-btn active" data-cuisine="all">전체 (10)</button>
+          <button type="button" class="pill-btn" data-cuisine="steak">스테이크</button>
+          <button type="button" class="pill-btn" data-cuisine="korean">한식</button>
+          <button type="button" class="pill-btn" data-cuisine="italian">이탈리안</button>
+          <button type="button" class="pill-btn" data-cuisine="seafood">지중해·해산물</button>
+          <button type="button" class="pill-btn" data-cuisine="japanese">일식</button>
+        </div>
+
+        <div id="restaurant-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 랩업·영감 ==================== -->
+    <section id="tab-insights" class="tab-panel hidden space-y-6">
+      <!-- 서밋 랩업용 조용한 카페·라운지 -->
+      <div class="space-y-3">
+        <div>
+          <span class="text-sm font-bold text-[#047857] bg-[#ECFDF5] px-2.5 py-1 rounded-md">조용함 · 줄서기 없음 · 4인 착석</span>
+          <h2 class="text-title-dyn font-bold text-[#1B365D] mt-1.5">서밋 내용 랩업(정리 미팅) 추천 공간</h2>
+          <p class="text-sub-dyn text-[#4A5568]">세션 종료 후 관광객으로 붐비는 카페를 피해, 네 분이서 차분히 의견을 정리할 수 있는 장소입니다.</p>
+        </div>
+        <div id="wrapup-list" class="space-y-4"></div>
+      </div>
+
+      <!-- 1시간 이내 영감의 공간 -->
+      <div class="space-y-3">
+        <div>
+          <span class="text-sm font-bold text-[#6B21A8] bg-purple-100 px-2.5 py-1 rounded-md">호텔 기준 1시간 이내 · 임원 인사이트</span>
+          <h2 class="text-title-dyn font-bold text-[#1B365D] mt-1.5">인사이트를 얻는 뉴욕 영감의 공간</h2>
+          <p class="text-sub-dyn text-[#4A5568]">1일차 오후(도착일) 또는 3일차 오후(서밋 16:30 종료 후)에 방문하기 좋은 도시재생·건축·문화·기술 공간입니다.</p>
+        </div>
+        <div id="insight-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 영어·필수 ==================== -->
+    <section id="tab-english" class="tab-panel hidden space-y-6">
+      <!-- 상황별 생존 영어 카드 -->
+      <div class="space-y-3">
+        <div>
+          <h2 class="text-title-dyn font-bold text-[#1B365D]">상황별 실전 영어 · 화면 제시 카드</h2>
+          <p class="text-sub-dyn text-[#4A5568]">영어로 직접 말씀하시기 번거로우실 때 <strong>[크게 보여주기]</strong>를 눌러 기사님이나 직원에게 화면을 그대로 보여주십시오.</p>
+        </div>
+        <div id="phrase-list" class="space-y-3"></div>
+      </div>
+
+      <!-- 출장 준비물 체크리스트 -->
+      <div class="card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-title-dyn font-bold text-[#1B365D]">출장 필수 체크리스트</h2>
+          <span id="checklist-progress" class="px-3 py-1 rounded-full bg-[#EBF0F7] text-[#1B365D] font-bold text-sm">0 / 8 완료</span>
+        </div>
+        <div id="checklist-items" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 긴급 연락처 -->
+      <div class="card p-5 space-y-3 border-l-4 border-l-[#9B2C2C]">
+        <h2 class="text-title-dyn font-bold text-[#9B2C2C]">긴급 연락처 및 기본 안내</h2>
+        <div class="space-y-2 text-base-dyn">
+          <p><strong>알로 미드타운 프론트 (24시간):</strong> <a href="tel:+12123437000" class="underline text-blue-800 font-bold">+1-212-343-7000</a></p>
+          <p><strong>재비츠 센터 안내:</strong> <a href="tel:+12122162000" class="underline text-blue-800 font-bold">+1-212-216-2000</a></p>
+          <p><strong>미국 긴급 신고 (경찰·구급·소방):</strong> <a href="tel:911" class="underline text-red-700 font-bold">911</a></p>
+          <p><strong>팁(Tip) 기준:</strong> 식당 테이블 서비스는 세전 금액의 <strong>18~20%</strong>, 택시는 <strong>15~20%</strong>가 일반적입니다. 호텔 벨보이 짐 운반 시 가방당 $2~$5 현금을 준비하시면 편리합니다.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 하단 고정 5탭 네비게이션 -->
+  <nav class="bottom-nav" aria-label="주요 메뉴">
+    <div class="max-w-2xl mx-auto grid grid-cols-5">
+      <button type="button" class="nav-btn active" data-tab="schedule">
+        <i data-lucide="calendar-days" class="w-6 h-6"></i>
+        <span>일정·동선</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="map">
+        <i data-lucide="map-pin" class="w-6 h-6"></i>
+        <span>지도</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="dining">
+        <i data-lucide="utensils" class="w-6 h-6"></i>
+        <span>호텔·식당</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="insights">
+        <i data-lucide="compass" class="w-6 h-6"></i>
+        <span>랩업·영감</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="english">
+        <i data-lucide="message-square" class="w-6 h-6"></i>
+        <span>영어·필수</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 전체 화면 "기사님·직원에게 보여주기" 모달 -->
+  <div id="show-card-modal" class="fixed inset-0 bg-[#0F1E36]/95 z-[1100] hidden items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b pb-3">
+        <span id="modal-title" class="text-base font-bold text-[#1B365D]"></span>
+        <button type="button" id="close-modal-btn" class="p-2 rounded-lg bg-slate-100 text-slate-800 font-bold" aria-label="닫기">닫기 ✕</button>
+      </div>
+      <div class="space-y-3 py-2">
+        <p id="modal-en" class="text-2xl sm:text-3xl font-extrabold text-[#111827] leading-snug break-words"></p>
+        <p id="modal-addr" class="text-xl font-bold text-[#1B365D] bg-[#EBF0F7] p-3.5 rounded-xl hidden break-words"></p>
+        <p id="modal-sub" class="text-base text-[#4A5568] pt-1"></p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+        <button type="button" id="copy-modal-btn" class="btn-secondary w-full">
+          <i data-lucide="copy" class="w-5 h-5"></i> 영문 복사하기
+        </button>
+        <button type="button" id="close-modal-btn-2" class="btn-primary w-full">
+          확인 (닫기)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 1. 검증된 출장 데이터 ====================
+    const SCHEDULE_DATA = {
+      day1: {
+        title: "1일차 · 12월 8일 (화) — 뉴욕 도착 및 동선 적응",
+        summary: "JFK 공항 도착 → 호텔 체크인·짐 보관 → 행사장 사전 위치 확인 및 허드슨 야드 답사 → 환영 만찬",
+        steps: [
+          {
+            time: "10:00",
+            title: "JFK 국제공항 도착 및 입국 수속",
+            desc: "입국 심사 및 수하물 수취에 약 60~90분 소요됩니다. 터미널 밖 공식 'Taxi' 표지판을 따라 이동하십시오. (사설 호객꾼 절대 응대 금지)",
+            tip: "4인 + 대형 수하물 4개이므로 승강장 직원에게 'Minivan Taxi for 4 with 4 bags'를 요청하시면 추가 요금 없이 5인승 미니밴 택시를 배정받습니다.",
+            showCard: {
+              title: "JFK 택시 승강장 요청 카드",
+              en: "We need a Minivan Taxi for 4 passengers and 4 large suitcases to Midtown Manhattan.",
+              addr: "Arlo Midtown — 351 West 38th Street, New York, NY 10018",
+              sub: "미드타운으로 갈 4인·대형가방 4개용 미니밴 택시가 필요합니다."
+            }
+          },
+          {
+            time: "11:30 ~ 12:30",
+            title: "JFK 공항 → 알로 미드타운 호텔 이동 (약 45~60분)",
+            desc: "차량 약 17마일 이동. 옐로캡 정액 기본 $70 + 할증·통행료·팁 포함 약 $95~$110 (신용카드 결제 가능). 도착 후 정규 체크인(보통 오후 3시) 전이라면 프론트에 짐을 맡기십시오.",
+            tip: "호텔 주소는 '351 West 38th Street (Between 8th & 9th Avenue)'입니다.",
+            mapUrl: "https://www.google.com/maps/search/?api=1&query=Arlo+Midtown+351+W+38th+St+New+York+NY+10018"
+          },
+          {
+            time: "13:00 ~ 14:30",
+            title: "호텔 인근 간편 점심 식사",
+            desc: "시차 적응을 고려해 호텔 도보 5~6분 거리의 Casa Louie (이탈리안) 또는 Suram Sushi & Ramen (일식), 혹은 호텔 1층 Altair 레스토랑에서 여유롭게 식사하시기 바랍니다.",
+            tip: "첫날은 무리한 이동보다 도보 5분권에서 식사 후 휴식하는 동선이 좋습니다."
+          },
+          {
+            time: "15:00 ~ 17:30",
+            title: "재비츠 센터 도보 답사 & 허드슨 야드 영감 투어",
+            desc: "호텔에서 W 37th St를 따라 서쪽으로 12분(0.5마일) 걸어 내일 행사장(Javits Center) 입구를 미리 확인한 뒤, 바로 옆 허드슨 야드(Edge 전망대·더 쉐드)를 둘러보십시오.",
+            tip: "체력이 여유로우시면 50 Hudson Yards 상층 Bar Torino에서 커피로 시차를 조절하십시오.",
+            mapUrl: "https://www.google.com/maps/dir/Arlo+Midtown,+351+W+38th+St,+New+York,+NY+10018/Javits+Center,+429+11th+Ave,+New+York,+NY+10001"
+          },
+          {
+            time: "18:30 ~ 20:30",
+            title: "뉴욕 첫날 저녁 만찬 (추천: Ci Siamo 또는 초당골)",
+            desc: "도보 8분 거리의 맨해튼 웨스트 최고급 이탈리안 'Ci Siamo' 또는 한식이 편하실 경우 도보 13분 '초당골(미쉐린 추천 순두부·보쌈)'을 권장드립니다.",
+            tip: "저녁 식사 후에는 숙소로 복귀해 다음 날 오전 8시 서밋 일정을 위해 충분히 휴식하십시오."
+          }
+        ]
+      },
+      day2: {
+        title: "2일차 · 12월 9일 (수) — The AI Summit New York 1일차",
+        summary: "공식 행사 08:00~18:30 (네트워킹 포함) · 오전 기조연설 → 전시·데모 투어 → 1일차 랩업 → 비즈니스 만찬",
+        steps: [
+          {
+            time: "07:00 ~ 07:35",
+            title: "호텔 조식 (Café at Altair 또는 Altair 레스토랑)",
+            desc: "로비 카페는 06:30, 알테어 레스토랑은 07:00에 문을 엽니다. 호텔 밖으로 나가지 않고 따뜻한 커피와 식사를 해결하십시오.",
+            tip: "외출 전 여권 사본(또는 신분증), 행사 등록 QR코드, 보조배터리, 명함을 확인하십시오."
+          },
+          {
+            time: "07:40 ~ 07:55",
+            title: "알로 미드타운 → 재비츠 센터 이동 (도보 12분)",
+            desc: "W 37th St 직진 코스(0.5마일). 바람이 매우 강하거나 눈·비가 올 경우 로비 앞에서 택시를 타시면 5분 내외(약 $10~$12)로 도착합니다.",
+            tip: "등록 데스크 대기 줄이 생길 수 있으므로 08:00 정각 전 도착을 권장합니다.",
+            mapUrl: "https://www.google.com/maps/dir/Arlo+Midtown,+351+W+38th+St,+New+York,+NY+10018/Javits+Center,+429+11th+Ave,+New+York,+NY+10001"
+          },
+          {
+            time: "08:00 ~ 18:00",
+            title: "The AI Summit New York 2026 — 1일차 참석",
+            desc: "11개 트랙, 400명 이상 글로벌 연사(IBM, Disney, JPMorgan, Google, Dell, NVIDIA 등) 세션 및 130+ 솔루션 전시 부스(AI Demo Tours, The AI Trail) 참관.",
+            tip: "점심은 행사장 내부 푸드홀(Cultivated)을 이용하거나, 재입장 규정 확인 후 도보 5~6분 거리의 Casa Louie / Suram Sushi로 이동하십시오. (공식 네트워킹은 18:30까지 진행)"
+          },
+          {
+            time: "18:00 ~ 19:00",
+            title: "1일차 핵심 내용 랩업 미팅 (추천: Bar Torino 또는 Electric Lemon)",
+            desc: "행사장 도보 5분 거리 50 Hudson Yards 상층 'Bar Torino'(평일 21:00까지, 조용하고 좌석 넉넉) 또는 에퀴녹스 호텔 24층 'Electric Lemon'에서 1일차 인사이트를 정리하십시오.",
+            tip: "두 곳 모두 관광객이 적어 4인 임원 미팅에 적합합니다."
+          },
+          {
+            time: "19:30 ~ 21:30",
+            title: "임원 만찬 (추천: Keens Steakhouse 또는 estiatorio Milos)",
+            desc: "뉴욕 정통 스테이크의 상징 'Keens Steakhouse'(택시 6분/도보 12분) 또는 허드슨 야드 5층 지중해 해산물 명소 'estiatorio Milos'(도보 10분)를 권장드립니다.",
+            tip: "두 곳 모두 1인 $100+ 수준의 고급 다이닝이며 사전 예약이 필수입니다."
+          }
+        ]
+      },
+      day3: {
+        title: "3일차 · 12월 10일 (목) — AI Summit 2일차 및 영감 투어",
+        summary: "공식 행사 08:00~16:30 → 최종 랩업 → 피어 57·리틀 아일랜드 또는 MoMA·공립도서관 영감 탐방 → 송별 만찬",
+        steps: [
+          {
+            time: "07:40 ~ 08:00",
+            title: "알로 미드타운 → 재비츠 센터 이동",
+            desc: "1일차와 동일하게 W 37th St 도보 12분(또는 택시 5분). 2일차는 이미 배지를 수령하셨으므로 입장 절차가 훨씬 빠릅니다."
+          },
+          {
+            time: "08:00 ~ 16:30",
+            title: "The AI Summit New York 2026 — 2일차 참석 (공식 종료 16:30)",
+            desc: "실무 도입 사례(AI in Practice), 스타트업·투자자 빌리지(Start-up & Investor Village), 주요 파트너 부스 미팅을 마무리하십시오. (공식 일정은 오후 4시 30분 종료)",
+            tip: "오후 4시 30분~5시경 행사장 앞 택시 호출이 몰리므로 5분만 걸어 10번가 쪽으로 이동하시면 차량 탑승이 수월합니다."
+          },
+          {
+            time: "17:00 ~ 18:30",
+            title: "영감의 공간 탐방 (선택 A: 피어 57 & 리틀 아일랜드 / 선택 B: 뉴욕 공립도서관 & SUMMIT)",
+            desc: "선택 A: 택시 11분 이동해 구글 오피스와 푸드홀(Market 57), 무료 루프탑 공원이 결합된 '피어 57'과 바로 옆 '리틀 아일랜드' 야경 감상. 선택 B: 5번가 '뉴욕 공립도서관'(18:00 마감) 또는 'SUMMIT One Vanderbilt' 전망대 방문.",
+            tip: "자세한 위치와 특징은 하단 [랩업·영감] 탭에서 확인하실 수 있습니다."
+          },
+          {
+            time: "19:00 ~ 21:00",
+            title: "출장 마무리 송별 만찬 (추천: Anto 한식 또는 Empire Steak House)",
+            desc: "귀국 전날 속이 편안한 고급 한식을 원하시면 코리아타운 'Anto Korean Kitchen'(미쉐린 빕구르망, 갈비·설렁탕), 뉴욕 스테이크로 마무리하시려면 'Empire Steak House - Times Square'를 권장드립니다.",
+            tip: "만찬 후 호텔 복귀해 귀국 수하물을 미리 정리해 두시면 다음 날 아침이 여유롭습니다."
+          }
+        ]
+      },
+      day4: {
+        title: "4일차 · 12월 11일 (금) — 귀국 (JFK 12:00 출발)",
+        summary: "07:00 체크아웃 준비 → 07:30~07:45 호텔 출발(금요일 오전 정체 대비) → 09:00 JFK 도착 → 12:00 탑승",
+        steps: [
+          {
+            time: "06:30 ~ 07:20",
+            title: "기상, 간편 조식 및 체크아웃",
+            desc: "로비 Café at Altair(06:30 오픈)에서 간단한 커피와 빵을 드시고, 프론트에서 익스프레스 체크아웃을 진행하십시오.",
+            tip: "전날 밤 호텔 컨시어지에 '내일 오전 7시 30분 JFK행 대형 밴(SUV/Minivan) 예약'을 부탁해 두시면 가장 안전합니다."
+          },
+          {
+            time: "07:30 ~ 07:45",
+            title: "알로 미드타운 → JFK 국제공항 출발 (강력 권장 시간)",
+            desc: "국제선은 출발 3시간 전(09:00) 공항 도착이 안전합니다. 금요일 오전 미드타운 터널 및 고속도로 정체를 감안해 늦어도 07:45에는 출발하셔야 합니다.",
+            tip: "UberXL/Black SUV 호출 또는 호텔 사전 예약 대형 차량 이용을 권장합니다.",
+            showCard: {
+              title: "JFK 공항행 기사님 안내 카드",
+              en: "Please take us to JFK International Airport. We have a 12:00 PM international flight.",
+              addr: "John F. Kennedy International Airport (JFK) — Check Airline Terminal",
+              sub: "JFK 국제공항으로 가 주세요. 정오 12시 국제선 항공편입니다. (항공사 터미널 번호를 함께 말씀해 주세요)"
+            }
+          },
+          {
+            time: "09:00 ~ 12:00",
+            title: "JFK 공항 도착, 수속 및 12:00 항공편 탑승",
+            desc: "수하물 위탁 및 보안 검색(TSA) 통과 후 라운지에서 휴식하며 귀국편 탑승을 준비하십시오.",
+            tip: "여권, 탑승권, 액체류(100ml 초과 금지), 보조배터리(반드시 기내 수하물)를 최종 확인하십시오."
+          }
+        ]
+      }
+    };
+
+    // 검증된 좌표 기반 지도 마커 데이터 (100% 툴 검증 좌표)
+    const MAP_PLACES = [
+      {
+        id: "jfk", category: "core", pinColor: "#1B365D", pinLabel: "공",
+        name: "JFK 국제공항 (John F. Kennedy Intl. Airport)",
+        address: "Queens, NY 11430",
+        lat: 40.6446124, lng: -73.7797278,
+        walkInfo: "호텔까지 차량 38~55분 (약 17마일)",
+        desc: "12/8(화) 10:00 도착 / 12/11(금) 12:00 출발. 4인+짐은 미니밴 옐로캡 또는 UberXL 이용 필수."
+      },
+      {
+        id: "arlo", category: "core", pinColor: "#1B365D", pinLabel: "숙",
+        name: "알로 미드타운 (Arlo Midtown)",
+        address: "351 W 38th St, New York, NY 10018",
+        lat: 40.7557400, lng: -73.9937868,
+        walkInfo: "출장 숙소 (기준점)",
+        desc: "출장 숙소. 1층 Altair 레스토랑·바·카페 운영 (26층 루프탑 ART Midtown은 동계 휴장)."
+      },
+      {
+        id: "javits", category: "core", pinColor: "#1B365D", pinLabel: "행",
+        name: "재비츠 센터 (Javits Center)",
+        address: "429 11th Ave, New York, NY 10001",
+        lat: 40.7568800, lng: -74.0016644,
+        walkInfo: "호텔에서 도보 12분 (0.5마일)",
+        desc: "The AI Summit New York 2026 행사장 (12/9 08:00~18:30, 12/10 08:00~16:30)."
+      },
+      {
+        id: "casalouie", category: "dining", pinColor: "#B45309", pinLabel: "식",
+        name: "Casa Louie Hudson Yards (이탈리안)",
+        address: "455 W 37th St, New York, NY 10018",
+        lat: 40.7565168, lng: -73.9973261,
+        walkInfo: "호텔 도보 5분 · 행사장 도보 7분",
+        desc: "평점 4.7 · $20~$60 · 호텔과 행사장 정중앙에 위치한 깔끔한 수제 파스타·이탈리안."
+      },
+      {
+        id: "suram", category: "dining", pinColor: "#B45309", pinLabel: "식",
+        name: "Suram Sushi & Ramen (일식)",
+        address: "483 10th Ave, New York, NY 10018",
+        lat: 40.7565054, lng: -73.9982025,
+        walkInfo: "호텔 도보 6분 · 행사장 도보 6분",
+        desc: "평점 4.7 · $20~$30 · 신선한 스시와 따뜻한 라멘으로 점심·저녁 모두 부담 없는 곳."
+      },
+      {
+        id: "cisiamo", category: "dining", pinColor: "#B45309", pinLabel: "식",
+        name: "Ci Siamo (고급 이탈리안)",
+        address: "440 W 33rd St Ste 100, New York, NY 10001",
+        lat: 40.7526152, lng: -73.9989141,
+        walkInfo: "호텔 도보 8분 · 행사장 도보 10분",
+        desc: "평점 4.6 · $50~$100 · 맨해튼 웨스트 최고 평점 비즈니스 이탈리안 다이닝."
+      },
+      {
+        id: "keens", category: "dining", pinColor: "#B45309", pinLabel: "식",
+        name: "Keens Steakhouse (정통 스테이크)",
+        address: "72 W 36th St, New York, NY 10018",
+        lat: 40.7507861, lng: -73.9864611,
+        walkInfo: "호텔 도보 12분 · 택시 5분",
+        desc: "평점 4.6 (리뷰 1만+) · $100+ · 1885년 개업한 뉴욕 대표 클래식 스테이크하우스."
+      },
+      {
+        id: "chodanggol", category: "dining", pinColor: "#B45309", pinLabel: "식",
+        name: "초당골 (Cho Dang Gol · 한식)",
+        address: "55 W 35th St, New York, NY 10001",
+        lat: 40.7501625, lng: -73.9863713,
+        walkInfo: "호텔 도보 13분 · 택시 6분",
+        desc: "평점 4.5 · $20~$40 · 미쉐린 추천 수제 두부·순두부찌개·보쌈 등 정갈한 한식."
+      },
+      {
+        id: "bartorino", category: "wrapup", pinColor: "#047857", pinLabel: "랩",
+        name: "Bar Torino (50 Hudson Yards 랩업 카페·바)",
+        address: "50 Hudson Yards, New York, NY 10001",
+        lat: 40.75443, lng: -73.99927,
+        walkInfo: "행사장 도보 5분 · 호텔 도보 10분",
+        desc: "평점 4.5 · 평일 08:00~21:00 · 블랙록 빌딩 로비 상층에 위치해 관광객 없이 조용하고 좌석이 넉넉함. (같은 건물 Locanda Verde 위치)"
+      },
+      {
+        id: "electriclemon", category: "wrapup", pinColor: "#047857", pinLabel: "랩",
+        name: "Electric Lemon (에퀴녹스 호텔 24층 라운지)",
+        address: "33 Hudson Yards 24th Floor, New York, NY 10001",
+        lat: 40.7545517, lng: -74.0020571,
+        walkInfo: "행사장 도보 6분 · 호텔 도보 14분",
+        desc: "평점 4.2 · 매일 07:00~22:00 · 24층 전망과 차분한 고급 호텔 라운지로 4인 임원 랩업 미팅에 최적."
+      },
+      {
+        id: "edge", category: "insight", pinColor: "#6B21A8", pinLabel: "영",
+        name: "허드슨 야드 · Edge 전망대 & 더 쉐드 (The Shed)",
+        address: "30 Hudson Yards, New York, NY 10001",
+        lat: 40.7540336, lng: -74.0002255,
+        walkInfo: "호텔 도보 12분 · 행사장 도보 5분",
+        desc: "100층 야외 전망대(09:00~22:00)와 이동식 외피 건축물 '더 쉐드', 그리고 20 Hudson Yards(Milos 위치)."
+      },
+      {
+        id: "pier57", category: "insight", pinColor: "#6B21A8", pinLabel: "영",
+        name: "피어 57 (Google NYC·Market 57) & 리틀 아일랜드",
+        address: "25 11th Ave, New York, NY 10011",
+        lat: 40.7434238, lng: -74.0090121,
+        walkInfo: "호텔·행사장에서 택시 11분",
+        desc: "화물 부두를 구글 오피스·푸드홀·무료 루프탑 공원으로 재탄생시킨 공간 혁신 사례와 수상 공원 리틀 아일랜드."
+      },
+      {
+        id: "nypl", category: "insight", pinColor: "#6B21A8", pinLabel: "영",
+        name: "뉴욕 공립도서관 (Stephen A. Schwarzman Bldg)",
+        address: "476 5th Ave, New York, NY 10018",
+        lat: 40.7531823, lng: -73.9822534,
+        walkInfo: "호텔 도보 15분 · 택시 6분",
+        desc: "평점 4.7 · 무료 입장 · 보자르 양식의 웅장한 로즈 메인 열람실과 상설 전시(Treasures)."
+      },
+      {
+        id: "summit", category: "insight", pinColor: "#6B21A8", pinLabel: "영",
+        name: "SUMMIT One Vanderbilt",
+        address: "45 E 42nd St, New York, NY 10017",
+        lat: 40.7527746, lng: -73.9787253,
+        walkInfo: "호텔에서 택시 10분 · 7호선 10분",
+        desc: "평점 4.7 · 매일 08:00~24:00 · 거울과 빛을 활용한 몰입형 초고층 공간 경험."
+      },
+      {
+        id: "moma", category: "insight", pinColor: "#6B21A8", pinLabel: "영",
+        name: "뉴욕 현대 미술관 (MoMA)",
+        address: "11 W 53rd St, New York, NY 10019",
+        lat: 40.7614327, lng: -73.9776216,
+        walkInfo: "호텔에서 택시 12~15분",
+        desc: "평점 4.6 · 10:30~17:30 (금 ~20:30) · 현대 미술과 디자인·디지털 미디어 아카이브 관람."
+      }
+    ];
+
+    const RESTAURANTS = [
+      {
+        name: "Keens Steakhouse (킨스 스테이크하우스)",
+        cuisine: "steak", cuisineLabel: "스테이크",
+        rating: "4.6 ★ (리뷰 10,109건)", price: "1인 $100+",
+        distance: "호텔 도보 12분 · 택시 5분",
+        address: "72 W 36th St, New York, NY 10018",
+        hours: "화~금 11:45~22:30",
+        dishes: "필레미뇽(Filet Mignon), 시그니처 머튼 찹(Mutton Chop), 쉬림프 칵테일",
+        review: "뉴욕의 역사가 담긴 원목 인테리어와 격조 높은 서비스, 완벽한 굽기의 정통 스테이크로 비즈니스 만찬 만족도가 매우 높습니다.",
+        reserveTip: "인기가 매우 높아 출장 전 온라인 사전 예약이 필수입니다.",
+        website: "http://www.keens.com/"
+      },
+      {
+        name: "Empire Steak House - Times Square",
+        cuisine: "steak", cuisineLabel: "스테이크",
+        rating: "4.9 ★ (리뷰 9,683건)", price: "1인 $100+",
+        distance: "호텔 택시 7분 · 도보 15분",
+        address: "233 W 49th St, New York, NY 10019",
+        hours: "화~목 11:45~22:30 / 금 ~23:00",
+        dishes: "USDA 프라임 포터하우스(Porterhouse), 뉴욕 스트립, 랍스터 비스크",
+        review: "400종 이상의 와인 리스트와 100종 이상의 싱글몰트 위스키를 갖추고 있으며, 직원 응대가 매우 정중해 임원 만찬에 적합합니다.",
+        reserveTip: "저녁 시간대 사전 예약 권장 (프라이빗 룸 문의 가능).",
+        website: "https://www.empiresteakhousenyc.com/"
+      },
+      {
+        name: "초당골 (Cho Dang Gol)",
+        cuisine: "korean", cuisineLabel: "한식",
+        rating: "4.5 ★ (리뷰 3,344건)", price: "1인 $20~$40",
+        distance: "호텔 도보 13분 · 택시 6분",
+        address: "55 W 35th St, New York, NY 10001",
+        hours: "화~목 12:00~14:30, 17:00~21:30 / 금 12:00~21:30",
+        dishes: "수제 두부, 해물 순두부찌개, 미니 보쌈, 명란 계란말이",
+        review: "미쉐린 추천을 받은 맨해튼 대표 가정식 한식당입니다. 느끼한 현지 음식 사이에서 속을 편안하게 달래주는 정갈한 맛으로 현지 한인들에게도 인정받습니다.",
+        reserveTip: "식사 피크 시간에는 대기가 발생하므로 오후 5시 30분 이전 이른 저녁 방문을 권장합니다.",
+        website: "https://chodanggolnyc.com/"
+      },
+      {
+        name: "Anto Korean Kitchen (안토 코리안 키친)",
+        cuisine: "korean", cuisineLabel: "한식",
+        rating: "4.4 ★ (리뷰 2,690건)", price: "1인 $40~$100",
+        distance: "호텔 도보 14분 · 택시 6분",
+        address: "37 W 32nd St, New York, NY 10001",
+        hours: "화~목 11:00~23:00 / 금 ~01:00",
+        dishes: "드라이에이징 꽃살·갈비(BBQ), 설렁탕, 뚝배기 불고기, 차돌 김치볶음밥",
+        review: "미쉐린 빕구르망에 선정된 격식 있는 한식·코리안 BBQ 레스토랑으로, 고기 품질과 깔끔한 인테리어가 돋보입니다.",
+        reserveTip: "저녁 4인 테이블 예약 가능.",
+        website: "https://anto.com/"
+      },
+      {
+        name: "Ci Siamo (치 시아모)",
+        cuisine: "italian", cuisineLabel: "이탈리안",
+        rating: "4.6 ★ (리뷰 2,557건)", price: "1인 $50~$100",
+        distance: "호텔 도보 8분 · 행사장 도보 10분",
+        address: "440 W 33rd St Ste 100, New York, NY 10001",
+        hours: "매일 11:30~22:00",
+        dishes: "리가토니 알라 그리치아, 카라멜라이즈드 어니언 토르타, 화덕 송어 구이",
+        review: "뉴욕 100대 레스토랑 상위권에 오른 맨해튼 웨스트의 대표 이탈리안입니다. 세련된 공간과 프로페셔널한 서비스로 비즈니스 출장객 후기가 매우 우수합니다.",
+        reserveTip: "저녁은 반드시 사전 예약 권장 (호텔에서 도보 8분으로 매우 가까움).",
+        website: "https://www.cisiamo.com/"
+      },
+      {
+        name: "Casa Louie Hudson Yards (카사 루이)",
+        cuisine: "italian", cuisineLabel: "이탈리안",
+        rating: "4.7 ★ (리뷰 389건)", price: "1인 $20~$60",
+        distance: "호텔 도보 5분 · 행사장 도보 7분",
+        address: "455 W 37th St, New York, NY 10018",
+        hours: "매일 11:30~22:00",
+        dishes: "수제 파스타, 쉬림프 스캠피, 칼라마리 튀김, 티라미수",
+        review: "호텔과 재비츠 센터 사이에 있어 이동이 가장 편합니다. 추운 12월 날씨에 따뜻한 파스타와 친절한 서비스를 합리적인 가격에 즐길 수 있습니다.",
+        reserveTip: "점심·가벼운 저녁 식사로 최적, 저녁 예약 권장.",
+        website: "https://www.casalouienyc.com/"
+      },
+      {
+        name: "Locanda Verde Hudson Yards (로칸다 베르데)",
+        cuisine: "italian", cuisineLabel: "이탈리안",
+        rating: "4.6 ★ (리뷰 318건)", price: "1인 $100+",
+        distance: "호텔 도보 10분 · 행사장 도보 5분",
+        address: "50 Hudson Yards, New York, NY 10001",
+        hours: "평일 07:30~11:00 / 11:30~15:00 / 17:00~22:00",
+        dishes: "스테이크 타르타르, 도버 솔(가자미 요리), 수제 파스타, 레몬 리코타 팬케이크",
+        review: "유명 셰프 앤드류 카멜리니의 고급 이탈리안으로, 오전 7시 30분부터 비즈니스 조식도 가능하며 저녁 해산물과 파스타 완성도가 높습니다.",
+        reserveTip: "50 Hudson Yards 건물 내 위치 (위층 Bar Torino와 동선 연계 편리).",
+        website: "https://www.locandaverdenyc.com/"
+      },
+      {
+        name: "estiatorio Milos Hudson Yards (밀로스)",
+        cuisine: "seafood", cuisineLabel: "지중해·해산물",
+        rating: "4.4 ★ (리뷰 1,188건)", price: "1인 $100+",
+        distance: "호텔 도보 12분 · 행사장 도보 6분",
+        address: "20 Hudson Yards 5th Floor, New York, NY 10001",
+        hours: "화~목 11:30~15:30, 16:30~23:30 / 금 11:30~23:30",
+        dishes: "신선한 지중해 생선 그릴, 크랩 케이크, 관자 요리, 토마토 샐러드",
+        review: "허드슨 야드 5층에서 베슬(Vessel)과 허드슨강 석양을 바라보며 최상급 그리스식 해산물을 즐길 수 있는 대표적인 비즈니스 다이닝 공간입니다.",
+        reserveTip: "창가석 및 저녁 식사는 사전 예약 필수. 점심 프리픽스(코스) 메뉴도 호평.",
+        website: "https://www.estiatoriomilos.com/location/nyhudsonyards/"
+      },
+      {
+        name: "Suram Sushi & Ramen (수람 스시·라멘)",
+        cuisine: "japanese", cuisineLabel: "일식",
+        rating: "4.7 ★ (리뷰 994건)", price: "1인 $20~$30",
+        distance: "호텔 도보 6분 · 행사장 도보 6분",
+        address: "483 10th Ave, New York, NY 10018",
+        hours: "화~목 11:30~21:30 / 금 ~22:00",
+        dishes: "신선한 스시·사시미, 치킨 소유 라멘, 스파이시 탄탄멘, 튜나 크리스피 라이스",
+        review: "호텔과 행사장 사이 10번가에 위치해 접근성이 매우 뛰어납니다. 깔끔한 부스 좌석과 따뜻한 국물 요리, 신선한 초밥으로 부담 없는 점심·저녁에 알맞습니다.",
+        reserveTip: "예약 가능하며 회전이 빨라 서밋 일정 중 식사에 편리합니다.",
+        website: "https://www.suramsushi.com/"
+      },
+      {
+        name: "Sozai Japanese Restaurant (소자이)",
+        cuisine: "japanese", cuisineLabel: "일식",
+        rating: "4.9 ★ (리뷰 5,049건)", price: "1인 $20~$80",
+        distance: "호텔 택시 8분 · 도보 16분",
+        address: "19 W 45th St, New York, NY 10036",
+        hours: "화~목 11:30~15:00, 16:30~23:00 / 금 ~24:00",
+        dishes: "미소 블랙코드(은대구 구이), 사시미, 하마치 크루도, 돈코츠 라멘",
+        review: "브라이언트 공원 인근의 고평점 일식당으로 정통 사시미부터 따뜻한 구이·면 요리까지 메뉴 폭이 넓고 직원 응대가 세심합니다.",
+        reserveTip: "저녁 방문 시 사전 예약 권장.",
+        website: "https://www.sozainyc.com/"
+      }
+    ];
+
+    const WRAPUP_SPACES = [
+      {
+        name: "Bar Torino (50 Hudson Yards 상층)",
+        badge: "가장 추천 · 행사장 도보 5분",
+        address: "50 Hudson Yards, New York, NY 10001",
+        hours: "월~금 08:00~21:00 (주말 휴무)",
+        price: "커피 $6~$9 / 칵테일·와인 $15~$22",
+        reason: "블랙록(BlackRock) 본사가 입주한 초고층 오피스 빌딩 로비 위층에 자리해 일반 관광객이 거의 없습니다. 줄서기가 없고 좌석이 넉넉하며 차분한 분위기여서, 낮에는 커피·저녁에는 가벼운 칵테일과 함께 4인 임원 랩업 미팅을 진행하기에 최적입니다.",
+        website: "https://bartorino.com/"
+      },
+      {
+        name: "Electric Lemon 라운지 (에퀴녹스 호텔 24층)",
+        badge: "고급 호텔 라운지 · 행사장 도보 6분",
+        address: "33 Hudson Yards 24th Floor, New York, NY 10001",
+        hours: "매일 07:00~22:00 (금·토 ~23:00)",
+        price: "음료·가벼운 안주 1인 $20~$45",
+        reason: "허드슨 야드 33번지 24층에 위치한 럭셔리 호텔 다이닝·라운지입니다. 탁 트인 허드슨강 전망과 여유로운 테이블 간격 덕분에 품격 있고 조용한 분위기에서 세션 내용을 정리할 수 있습니다.",
+        website: "https://electriclemonnyc.com/"
+      },
+      {
+        name: "The Bar Room / Café at Altair (숙소 내부)",
+        badge: "이동 부담 제로 · 알로 미드타운 1층",
+        address: "351 W 38th St, New York, NY 10018",
+        hours: "카페 06:30~23:00 / 바 저녁 운영",
+        price: "커피 $5~$8 / 칵테일 $16~$22",
+        reason: "하루 종일 서밋 일정을 마쳐 피로하실 때 외부 이동 없이 숙소로 바로 복귀해 1층 로비 바·카페에서 정리 미팅을 하실 수 있습니다. 미팅 후 바로 객실로 올라가 휴식하기 편리합니다.",
+        website: "https://arlohotels.com/midtown/eat-and-drink/"
+      }
+    ];
+
+    const INSIGHT_SPACES = [
+      {
+        name: "피어 57 (Pier 57 · Google NYC) & 리틀 아일랜드",
+        distance: "호텔·행사장에서 택시 11분",
+        hours: "루프탑 공원 06:00~01:00 / Market 57 11:00~20:00 / 리틀 아일랜드 06:00~21:00",
+        address: "25 11th Ave, New York, NY 10011",
+        insightPoint: "1950년대 노후 화물 부두를 구글 뉴욕 오피스, 제임스 비어드 재단 큐레이션 푸드홀(Market 57), 2에이커 규모의 무료 공공 루프탑 공원으로 재탄생시킨 도시재생·기업 공간 혁신의 모범 사례입니다. 바로 옆 132개 튤립형 콘크리트 기둥 위의 수상 공원 '리틀 아일랜드'까지 한 번에 둘러보실 수 있습니다.",
+        website: "https://www.pier57nyc.com/"
+      },
+      {
+        name: "허드슨 야드 · Edge 전망대 & 더 쉐드 (The Shed)",
+        distance: "호텔 도보 12분 · 행사장 도보 5분",
+        hours: "Edge 09:00~22:00 / 더 쉐드 화~목 15:00~21:00 / 베슬 11:00~19:00",
+        address: "30 Hudson Yards, New York, NY 10001",
+        insightPoint: "철도 차량기지 상부에 구축된 미국 최대 규모의 민간 도시개발 단지입니다. 100층 야외 유리 바닥 전망대(Edge)와 바퀴 레일 위를 움직이며 공연장 크기를 바꾸는 가변형 건축물 '더 쉐드(The Shed)'에서 현대 건축과 공간 기획의 대담함을 직접 체감하실 수 있습니다.",
+        website: "https://www.hudsonyardsnewyork.com/"
+      },
+      {
+        name: "뉴욕 공립도서관 (Stephen A. Schwarzman Building)",
+        distance: "호텔 도보 15분 · 택시 6분",
+        hours: "화·수 10:00~20:00 / 목~토 10:00~18:00 (무료 입장)",
+        address: "476 5th Ave, New York, NY 10018",
+        insightPoint: "1911년 개관한 보자르 양식의 지식 전당입니다. 웅장한 로즈 메인 열람실(Rose Main Reading Room)과 무료 상설 전시(Treasures)를 관람하며, 디지털·AI 시대에도 변치 않는 아날로그 지식 인프라의 품격을 느껴보실 수 있습니다.",
+        website: "https://www.nypl.org/locations/schwarzman"
+      },
+      {
+        name: "뉴욕 현대 미술관 (MoMA)",
+        distance: "호텔에서 택시 12~15분",
+        hours: "화~목 10:30~17:30 / 금 10:30~20:30 (사전 예매 권장)",
+        address: "11 W 53rd St, New York, NY 10019",
+        insightPoint: "반 고흐 '별이 빛나는 밤'과 앤디 워홀 같은 거장들의 작품뿐 아니라, 산업 디자인·건축·디지털 미디어(1999년 최초의 이모지 아카이브 등) 전시를 통해 기술과 예술의 융합 관점을 넓히기에 훌륭합니다.",
+        website: "https://www.moma.org/"
+      },
+      {
+        name: "SUMMIT One Vanderbilt (서밋 원 밴더빌트)",
+        distance: "호텔에서 택시 10분 · 지하철 7호선 10분",
+        hours: "매일 08:00~24:00 (사전 티켓 예매 필수)",
+        address: "45 E 42nd St, New York, NY 10017",
+        insightPoint: "그랜드 센트럴 터미널 바로 옆 초고층 빌딩에 조성된 거울·빛 기반의 몰입형 전망 공간입니다. 전통적인 전망대를 '경험 비즈니스'로 재해석한 기획력을 직접 확인하실 수 있습니다. (여유롭게 야간 방문 가능)",
+        website: "https://summitov.com/"
+      }
+    ];
+
+    const SURVIVAL_PHRASES = [
+      {
+        situation: "JFK 공항 택시 승강장 (4인 + 대형가방 4개)",
+        ko: "미드타운 호텔로 갈 4인용 미니밴 택시가 필요합니다.",
+        en: "We need a Minivan Taxi for 4 passengers with 4 large suitcases to Arlo Midtown (351 W 38th St).",
+        pron: "위 니드 어 미니밴 택시 포 포 패신저스 위드 포 라지 수트케이스 투 알로 미드타운."
+      },
+      {
+        situation: "호텔 프론트 (이른 도착 시 짐 보관)",
+        ko: "체크인 시간 전까지 가방 4개를 보관하고 싶습니다.",
+        en: "We have a reservation today. Could you store our 4 suitcases until check-in?",
+        pron: "위 해브 어 레저베이션 투데이. 쿠쥬 스토어 아워 포 수트케이스 언틸 체크인?"
+      },
+      {
+        situation: "재비츠 센터 입구 (배지 수령 · 코트 보관 · 재입장)",
+        ko: "AI 서밋 등록 데스크와 코트 보관소는 어디입니까? 점심 후 재입장이 가능합니까?",
+        en: "Where is the AI Summit badge pickup and coat check? Is re-entry allowed after lunch?",
+        pron: "웨어 이즈 디 에이아이 서밋 배지 픽업 앤 코트 체크? 이즈 리엔트리 얼라우드 애프터 런치?"
+      },
+      {
+        situation: "식당 입장 및 주문",
+        ko: "4명 예약했습니다. 조용한 테이블로 안내 부탁드립니다. 계산서 부탁합니다.",
+        en: "We have a reservation for 4. Could we have a quiet table, please? / Check, please.",
+        pron: "위 해브 어 레저베이션 포 포. 쿠드 위 해브 어 콰이어트 테이블, 플리즈? / 체크, 플리즈."
+      },
+      {
+        situation: "카페·라운지 (랩업 미팅 자리 요청)",
+        ko: "4명이 앉아 조용히 대화할 수 있는 자리가 있습니까?",
+        en: "Do you have a quiet table for 4 people to have coffee and a brief discussion?",
+        pron: "두 유 해브 어 콰이어트 테이블 포 포 피플 투 해브 커피 앤 어 브리프 디스커션?"
+      },
+      {
+        situation: "귀국일 전날 호텔 프론트 (공항 차량 예약)",
+        ko: "내일 오전 7시 30분에 JFK 공항으로 갈 4인용 대형 차량(SUV/미니밴)을 예약하고 싶습니다.",
+        en: "Could you please book a large SUV or Minivan to JFK Airport for 4 people tomorrow at 7:30 AM?",
+        pron: "쿠쥬 플리즈 북 어 라지 에스유브이 오어 미니밴 투 제이에프케이 에어포트 투모로우 앳 세븐 서티 에이엠?"
+      }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      { id: "c1", text: "여권(유효기간 확인) 및 미국 전자여행허가(ESTA) 승인서 출력본" },
+      { id: "c2", text: "The AI Summit New York 2026 등록 확인서 및 QR코드 (휴대폰 저장 + 출력)" },
+      { id: "c3", text: "알로 미드타운 호텔 예약 확인서 (351 W 38th St) 및 항공권 E-티켓" },
+      { id: "c4", text: "12월 강풍 대비 방풍 코트, 목도리, 장갑, 방수 기능이 있는 편한 신발" },
+      { id: "c5", text: "미국용 110V(11자형) 변환 어댑터 및 휴대용 보조배터리 (기내 수하물)" },
+      { id: "c6", text: "해외 결제 가능 신용카드 2장 및 팁용 소액 현금 ($1, $5 지폐)" },
+      { id: "c7", text: "영문 명함 (서밋 현장 네트워킹 및 부스 방문용 넉넉히 준비)" },
+      { id: "c8", text: "데이터 로밍 또는 미국 eSIM 개통 및 우버(Uber) 앱 카드 등록 완료" }
+    ];
+
+    // ==================== 2. 상태 관리 ====================
+    const state = {
+      activeTab: "schedule",
+      selectedDay: "day1",
+      fontSize: "normal",
+      mapFilter: "all",
+      cuisineFilter: "all",
+      checklist: {}
+    };
+
+    function loadSavedState() {
+      try {
+        const savedFont = localStorage.getItem("nyc_guide_font");
+        if (savedFont && ["normal", "large", "xlarge"].includes(savedFont)) {
+          state.fontSize = savedFont;
+        }
+        const savedChecks = localStorage.getItem("nyc_guide_checklist");
+        if (savedChecks) {
+          state.checklist = JSON.parse(savedChecks);
+        }
+      } catch (e) {
+        // 스토리지 제한 환경 안전 처리
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("nyc_guide_font", state.fontSize);
+        localStorage.setItem("nyc_guide_checklist", JSON.stringify(state.checklist));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast("영문 문구가 복사되었습니다.");
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("영문 문구가 복사되었습니다.");
+      } catch (e) {
+        showToast("복사를 지원하지 않는 환경입니다.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ==================== 3. 글씨 크기 조절 ====================
+    function applyFontScale(scale) {
+      state.fontSize = scale;
+      document.documentElement.setAttribute("data-font-scale", scale);
+      document.querySelectorAll(".font-scale-btn").forEach(btn => {
+        const isActive = btn.dataset.fontBtn === scale;
+        btn.classList.toggle("bg-white", isActive);
+        btn.classList.toggle("text-[#1B365D]", isActive);
+        btn.classList.toggle("text-blue-100", !isActive);
+      });
+      saveState();
+    }
+
+    // ==================== 4. 일정 렌더링 ====================
+    function renderDayTimeline() {
+      const data = SCHEDULE_DATA[state.selectedDay];
+      const container = document.getElementById("day-timeline");
+      let html = `
+        <div class="card p-4 bg-[#EBF0F7]/70 border-[#1B365D]/20">
+          <h3 class="text-title-dyn font-bold text-[#1B365D]">${data.title}</h3>
+          <p class="text-sub-dyn text-[#2D3748] mt-1">${data.summary}</p>
+        </div>
+      `;
+
+      data.steps.forEach((step, idx) => {
+        const cardBtn = step.showCard ? `
+          <button type="button" class="btn-secondary w-full mt-3 show-card-btn"
+            data-title="${step.showCard.title}"
+            data-en="${step.showCard.en}"
+            data-addr="${step.showCard.addr}"
+            data-sub="${step.showCard.sub}">
+            <i data-lucide="smartphone" class="w-5 h-5"></i> 기사님께 크게 보여주기
+          </button>
+        ` : "";
+
+        const mapBtn = step.mapUrl ? `
+          <a href="${step.mapUrl}" target="_blank" rel="noopener" class="btn-secondary w-full mt-2.5">
+            <i data-lucide="navigation" class="w-5 h-5"></i> 구글 지도 길찾기 열기
+          </a>
+        ` : "";
+
+        html += `
+          <div class="card p-5 space-y-2.5">
+            <div class="flex items-center gap-2.5">
+              <span class="px-3 py-1 rounded-lg bg-[#1B365D] text-white font-bold text-sub-dyn">${step.time}</span>
+              <span class="text-sm font-bold text-[#4A5568]">단계 ${idx + 1}</span>
+            </div>
+            <h4 class="font-bold text-[#1A202C] text-title-dyn">${step.title}</h4>
+            <p class="text-base-dyn text-[#2D3748]">${step.desc}</p>
+            ${step.tip ? `<div class="p-3 rounded-xl bg-[#FFFBEB] border border-amber-200 text-sub-dyn text-[#744210]"><strong>안내:</strong> ${step.tip}</div>` : ""}
+            ${cardBtn}
+            ${mapBtn}
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    // ==================== 5. 지도 (Leaflet + ArcGIS Keyless Tiles) ====================
+    let mapInstance = null;
+    let markersLayer = null;
+    const markerRefs = {};
+
+    function initMapIfNeeded() {
+      if (mapInstance) {
+        setTimeout(() => mapInstance.invalidateSize(), 120);
+        return;
+      }
+      mapInstance = L.map("nyc-map", { zoomControl: true }).setView([40.7545, -73.9945], 14);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles &copy; Esri",
+        maxZoom: 19
+      }).addTo(mapInstance);
+      markersLayer = L.layerGroup().addTo(mapInstance);
+      renderMapAndList();
+    }
+
+    function renderMapAndList() {
+      const filtered = state.mapFilter === "all"
+        ? MAP_PLACES
+        : MAP_PLACES.filter(p => p.category === state.mapFilter);
+
+      if (markersLayer) {
+        markersLayer.clearLayers();
+        Object.keys(markerRefs).forEach(k => delete markerRefs[k]);
+
+        filtered.forEach(p => {
+          const icon = L.divIcon({
+            className: "",
+            html: `<div class="custom-pin" style="background:${p.pinColor};">${p.pinLabel}</div>`,
+            iconSize: [34, 34],
+            iconAnchor: [17, 17],
+            popupAnchor: [0, -18]
+          });
+          const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " " + p.address)}`;
+          const popupHtml = `
+            <div style="min-width:210px;">
+              <strong style="color:#1B365D;font-size:16px;">${p.name}</strong><br/>
+              <span style="color:#4A5568;font-size:13px;">${p.walkInfo}</span><br/>
+              <p style="margin:6px 0;font-size:14px;">${p.desc}</p>
+              <a href="${gmapsUrl}" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#1B365D;font-weight:700;text-decoration:underline;">구글 지도에서 열기 →</a>
+            </div>
+          `;
+          const marker = L.marker([p.lat, p.lng], { icon }).bindPopup(popupHtml);
+          marker.addTo(markersLayer);
+          markerRefs[p.id] = marker;
+        });
+      }
+
+      const listEl = document.getElementById("map-place-list");
+      listEl.innerHTML = filtered.map(p => {
+        const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name + " " + p.address)}`;
+        return `
+          <div class="card p-4 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-full text-white font-bold text-sm flex items-center justify-center shrink-0" style="background:${p.pinColor};">${p.pinLabel}</span>
+                <div>
+                  <h3 class="font-bold text-[#1B365D] text-base-dyn leading-snug">${p.name}</h3>
+                  <p class="text-sm font-semibold text-[#4A5568]">${p.walkInfo}</p>
+                </div>
+              </div>
+            </div>
+            <p class="text-sub-dyn text-[#2D3748]">${p.desc}</p>
+            <p class="text-sm text-[#4A5568]">주소: ${p.address}</p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" class="btn-secondary focus-pin-btn text-sm" data-pin-id="${p.id}">
+                <i data-lucide="map-pin" class="w-4 h-4"></i> 지도에서 보기
+              </button>
+              <a href="${gmapsUrl}" target="_blank" rel="noopener" class="btn-primary text-sm">
+                <i data-lucide="navigation" class="w-4 h-4"></i> 구글 길찾기
+              </a>
+            </div>
+          </div>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    // ==================== 6. 식당 렌더링 ====================
+    function renderRestaurants() {
+      const list = state.cuisineFilter === "all"
+        ? RESTAURANTS
+        : RESTAURANTS.filter(r => r.cuisine === state.cuisineFilter);
+
+      const el = document.getElementById("restaurant-list");
+      el.innerHTML = list.map(r => {
+        const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.name + " " + r.address)}`;
+        return `
+          <article class="card p-5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-md bg-amber-100 text-[#975A16] font-bold text-sm">${r.cuisineLabel}</span>
+              <span class="font-bold text-sm text-[#1B365D]">${r.rating}</span>
+            </div>
+            <h3 class="text-title-dyn font-bold text-[#1A202C]">${r.name}</h3>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-sub-dyn font-semibold text-[#4A5568]">
+              <span>📍 ${r.distance}</span>
+              <span>💵 ${r.price}</span>
+            </div>
+            <p class="text-base-dyn text-[#2D3748]">${r.review}</p>
+            <div class="p-3 rounded-xl bg-[#F8FAFC] border border-slate-200 text-sub-dyn space-y-1">
+              <p><strong>대표 메뉴:</strong> ${r.dishes}</p>
+              <p><strong>영업 시간:</strong> ${r.hours}</p>
+              <p><strong>예약 안내:</strong> ${r.reserveTip}</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              <button type="button" class="btn-secondary text-sm show-card-btn"
+                data-title="식당 주소 (기사님께 보여주기)"
+                data-en="Please take us to ${r.name.split(' (')[0]}."
+                data-addr="${r.address}"
+                data-sub="${r.name}으로 가 주세요">
+                <i data-lucide="car" class="w-4 h-4"></i> 택시 카드
+              </button>
+              <a href="${gmapsUrl}" target="_blank" rel="noopener" class="btn-primary text-sm">
+                <i data-lucide="navigation" class="w-4 h-4"></i> 길찾기
+              </a>
+              <a href="${r.website}" target="_blank" rel="noopener" class="btn-secondary text-sm">
+                <i data-lucide="external-link" class="w-4 h-4"></i> 홈페이지
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    // ==================== 7. 랩업 & 영감 공간 렌더링 ====================
+    function renderInsightsTab() {
+      document.getElementById("wrapup-list").innerHTML = WRAPUP_SPACES.map(w => {
+        const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(w.name + " " + w.address)}`;
+        return `
+          <article class="card p-5 space-y-2.5 border-l-4 border-l-[#047857]">
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#047857] font-bold text-sm">${w.badge}</span>
+            <h3 class="text-title-dyn font-bold text-[#1A202C]">${w.name}</h3>
+            <p class="text-sub-dyn font-semibold text-[#4A5568]">⏰ ${w.hours} · 💵 ${w.price}</p>
+            <p class="text-base-dyn text-[#2D3748]">${w.reason}</p>
+            <p class="text-sm text-[#4A5568]">주소: ${w.address}</p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <a href="${gmapsUrl}" target="_blank" rel="noopener" class="btn-primary text-sm">
+                <i data-lucide="navigation" class="w-4 h-4"></i> 구글 길찾기
+              </a>
+              <a href="${w.website}" target="_blank" rel="noopener" class="btn-secondary text-sm">
+                <i data-lucide="external-link" class="w-4 h-4"></i> 공식 안내
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      document.getElementById("insight-list").innerHTML = INSIGHT_SPACES.map(s => {
+        const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name + " " + s.address)}`;
+        return `
+          <article class="card p-5 space-y-2.5 border-l-4 border-l-[#6B21A8]">
+            <span class="inline-block px-2.5 py-0.5 rounded-md bg-purple-100 text-[#6B21A8] font-bold text-sm">${s.distance}</span>
+            <h3 class="text-title-dyn font-bold text-[#1A202C]">${s.name}</h3>
+            <p class="text-sub-dyn font-semibold text-[#4A5568]">⏰ ${s.hours}</p>
+            <p class="text-base-dyn text-[#2D3748]">${s.insightPoint}</p>
+            <p class="text-sm text-[#4A5568]">주소: ${s.address}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              <button type="button" class="btn-secondary text-sm show-card-btn"
+                data-title="영감 공간 주소 (기사님께 보여주기)"
+                data-en="Please take us to ${s.name.split(' (')[0]}."
+                data-addr="${s.address}"
+                data-sub="${s.name}으로 가 주세요">
+                <i data-lucide="car" class="w-4 h-4"></i> 택시 카드
+              </button>
+              <a href="${gmapsUrl}" target="_blank" rel="noopener" class="btn-primary text-sm">
+                <i data-lucide="navigation" class="w-4 h-4"></i> 길찾기
+              </a>
+              <a href="${s.website}" target="_blank" rel="noopener" class="btn-secondary text-sm">
+                <i data-lucide="external-link" class="w-4 h-4"></i> 홈페이지
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+      lucide.createIcons();
+    }
+
+    // ==================== 8. 영어 카드 & 체크리스트 ====================
+    function renderEnglishAndChecklist() {
+      document.getElementById("phrase-list").innerHTML = SURVIVAL_PHRASES.map(p => `
+        <div class="card p-5 space-y-2">
+          <span class="inline-block px-2.5 py-0.5 rounded-md bg-[#EBF0F7] text-[#1B365D] font-bold text-sm">${p.situation}</span>
+          <p class="font-bold text-[#1A202C] text-base-dyn">${p.ko}</p>
+          <p class="text-base-dyn font-bold text-[#1B365D] bg-[#F8FAFC] p-3 rounded-xl border border-slate-200">${p.en}</p>
+          <p class="text-sub-dyn text-[#4A5568]">발음: ${p.pron}</p>
+          <button type="button" class="btn-primary w-full mt-1 show-card-btn"
+            data-title="${p.situation}"
+            data-en="${p.en}"
+            data-addr=""
+            data-sub="${p.ko}">
+            <i data-lucide="maximize-2" class="w-5 h-5"></i> 직원에게 화면 크게 보여주기
+          </button>
+        </div>
+      `).join("");
+
+      renderChecklistItems();
+      lucide.createIcons();
+    }
+
+    function renderChecklistItems() {
+      const container = document.getElementById("checklist-items");
+      let done = 0;
+      container.innerHTML = CHECKLIST_ITEMS.map(item => {
+        const checked = !!state.checklist[item.id];
+        if (checked) done++;
+        return `
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border ${checked ? "bg-[#ECFDF5] border-emerald-200" : "bg-white border-slate-200"} cursor-pointer">
+            <input type="checkbox" class="checklist-box w-6 h-6 mt-0.5 accent-[#1B365D] shrink-0" data-check-id="${item.id}" ${checked ? "checked" : ""} />
+            <span class="text-base-dyn ${checked ? "line-through text-[#4A5568]" : "text-[#1A202C] font-medium"}">${item.text}</span>
+          </label>
+        `;
+      }).join("");
+      document.getElementById("checklist-progress").textContent = `${done} / ${CHECKLIST_ITEMS.length} 완료`;
+    }
+
+    // ==================== 9. 모달 & 탭 전환 ====================
+    let currentModalCopyText = "";
+
+    function openShowModal(title, en, addr, sub) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-en").textContent = en;
+      const addrEl = document.getElementById("modal-addr");
+      if (addr) {
+        addrEl.textContent = addr;
+        addrEl.classList.remove("hidden");
+        currentModalCopyText = `${en}\n${addr}`;
+      } else {
+        addrEl.classList.add("hidden");
+        currentModalCopyText = en;
+      }
+      document.getElementById("modal-sub").textContent = sub || "";
+      const modal = document.getElementById("show-card-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeShowModal() {
+      const modal = document.getElementById("show-card-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("hidden", panel.id !== `tab-${tabName}`);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (tabName === "map") {
+        initMapIfNeeded();
+      }
+    }
+
+    // ==================== 10. 이벤트 바인딩 ====================
+    document.addEventListener("DOMContentLoaded", () => {
+      loadSavedState();
+      applyFontScale(state.fontSize);
+      renderDayTimeline();
+      renderRestaurants();
+      renderInsightsTab();
+      renderEnglishAndChecklist();
+      lucide.createIcons();
+
+      // 글씨 크기 버튼
+      document.querySelectorAll(".font-scale-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          applyFontScale(btn.dataset.fontBtn);
+          showToast("글씨 크기가 변경되었습니다.");
+        });
+      });
+
+      // 하단 탭
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // 일자 선택
+      document.getElementById("day-selector").addEventListener("click", e => {
+        const btn = e.target.closest("[data-day]");
+        if (!btn) return;
+        state.selectedDay = btn.dataset.day;
+        document.querySelectorAll("#day-selector .pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderDayTimeline();
+      });
+
+      // 지도 필터
+      document.getElementById("map-filters").addEventListener("click", e => {
+        const btn = e.target.closest("[data-map-filter]");
+        if (!btn) return;
+        state.mapFilter = btn.dataset.mapFilter;
+        document.querySelectorAll("#map-filters .pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderMapAndList();
+      });
+
+      // 지도 줌 버튼
+      document.getElementById("zoom-midtown").addEventListener("click", () => {
+        if (mapInstance) mapInstance.setView([40.7545, -73.9945], 14);
+      });
+      document.getElementById("zoom-all").addEventListener("click", () => {
+        if (mapInstance) mapInstance.fitBounds([[40.6446, -73.7797], [40.7614, -74.0090]], { padding: [30, 30] });
+      });
+
+      // 식당 퀴진 필터
+      document.getElementById("cuisine-filters").addEventListener("click", e => {
+        const btn = e.target.closest("[data-cuisine]");
+        if (!btn) return;
+        state.cuisineFilter = btn.dataset.cuisine;
+        document.querySelectorAll("#cuisine-filters .pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderRestaurants();
+      });
+
+      // 동적 버튼 이벤트 위임 (모달 열기, 지도 핀 포커스, 체크리스트)
+      document.body.addEventListener("click", e => {
+        const showBtn = e.target.closest(".show-card-btn");
+        if (showBtn) {
+          openShowModal(showBtn.dataset.title, showBtn.dataset.en, showBtn.dataset.addr, showBtn.dataset.sub);
+          return;
+        }
+        const pinBtn = e.target.closest(".focus-pin-btn");
+        if (pinBtn && mapInstance) {
+          const id = pinBtn.dataset.pinId;
+          const place = MAP_PLACES.find(p => p.id === id);
+          if (place && markerRefs[id]) {
+            mapInstance.setView([place.lat, place.lng], id === "jfk" ? 12 : 16);
+            markerRefs[id].openPopup();
+            document.getElementById("nyc-map").scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+      });
+
+      document.getElementById("checklist-items").addEventListener("change", e => {
+        const box = e.target.closest(".checklist-box");
+        if (!box) return;
+        state.checklist[box.dataset.checkId] = box.checked;
+        saveState();
+        renderChecklistItems();
+      });
+
+      // 모달 닫기 및 복사
+      document.getElementById("close-modal-btn").addEventListener("click", closeShowModal);
+      document.getElementById("close-modal-btn-2").addEventListener("click", closeShowModal);
+      document.getElementById("copy-modal-btn").addEventListener("click", () => copyTextSafe(currentModalCopyText));
+      document.getElementById("show-card-modal").addEventListener("click", e => {
+        if (e.target.id === "show-card-modal") closeShowModal();
+      });
+    });
+  </script>
+</body>
+</html>
