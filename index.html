@@ -231,6 +231,19 @@
         <button type="button" data-font-btn="xlarge" class="font-scale-btn px-2.5 py-1.5 text-base font-bold text-neutral-300">A++</button>
       </div>
     </div>
+    <!-- 실시간 한국(KST) · 뉴욕(EST) 시계 바 -->
+    <div class="border-t border-neutral-800 bg-[#0A0A0A]">
+      <div class="max-w-2xl mx-auto px-4 py-1.5 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-1.5">
+          <span class="px-1.5 py-0.5 rounded bg-white text-black font-extrabold text-[10px] tracking-wider">KST 한국</span>
+          <span id="clock-kst" class="font-bold text-white tracking-tight">--</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-neutral-400">
+          <span class="font-semibold text-[10px] tracking-wider">NYC (-14H)</span>
+          <span id="clock-est" class="font-semibold text-neutral-200 tracking-tight">--</span>
+        </div>
+      </div>
+    </div>
   </header>
 
   <div id="toast" class="toast-banner" role="status" aria-live="polite"></div>
@@ -504,14 +517,70 @@
       </div>
     </section>
 
+    <!-- ==================== TAB 6: 실시간 날씨 ==================== -->
+    <section id="tab-weather" class="tab-panel hidden space-y-5">
+      <!-- 실시간 뉴욕 미드타운 현재 날씨 -->
+      <div class="bg-black text-white rounded-xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">LIVE · MIDTOWN MANHATTAN</p>
+            <h2 class="fs-title font-bold mt-0.5">뉴욕 실시간 날씨</h2>
+          </div>
+          <button type="button" id="refresh-weather-btn" class="px-3 py-1.5 rounded-lg border border-neutral-700 bg-neutral-900 text-white text-xs font-bold inline-flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 새로고침
+          </button>
+        </div>
+
+        <div id="live-weather-body" class="space-y-3">
+          <div class="flex items-end justify-between gap-3">
+            <div>
+              <p id="live-temp" class="text-4xl font-extrabold tracking-tight">--°C</p>
+              <p id="live-desc" class="text-sm text-neutral-300 mt-1">실시간 기상 정보를 불러오는 중...</p>
+            </div>
+            <div class="text-right text-xs text-neutral-400 space-y-0.5">
+              <p id="live-feels">체감 --°C</p>
+              <p id="live-wind">바람 -- km/h · 습도 --%</p>
+              <p id="live-updated" class="text-[11px] text-neutral-500">Arlo Midtown 기준</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 출장 기간 일별 날씨 및 일출·일몰 써머리 -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500">DEC 08–11 FORECAST &amp; SUN</p>
+            <h2 class="fs-title font-bold text-black">출장 기간 일별 날씨 · 일출/일몰</h2>
+          </div>
+          <span id="forecast-source-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-neutral-100 text-neutral-600">예보 기준</span>
+        </div>
+
+        <div id="trip-weather-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 기상 참고 및 외부 상세 예보 -->
+      <div class="hc-card p-4 space-y-2.5">
+        <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-500">FIELD NOTE</p>
+        <ul class="list-disc pl-5 space-y-1 fs-sub text-neutral-700">
+          <li><strong>일몰 16:28 (연중 최단):</strong> 오후 4시 30분이면 어두워지므로 야외 전망대·피어 57 방문은 일몰 전후 동선으로 잡는 것이 좋습니다.</li>
+          <li><strong>복장 기준:</strong> 아침 3~6°C / 낮 9~11°C 예보이나 허드슨강 강풍으로 체감온도가 낮습니다. 방풍 코트·목도리·장갑 및 12/10(목) 우천 대비 접이식 우산을 권장합니다.</li>
+        </ul>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <a href="https://www.wunderground.com/forecast/us/ny/new-york-city" target="_blank" rel="noopener" class="hc-btn-outline text-xs">Weather Underground</a>
+          <a href="https://www.accuweather.com/en/us/new-york/10021/december-weather/349727" target="_blank" rel="noopener" class="hc-btn-ghost text-xs">AccuWeather NYC</a>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- 하단 고정 5탭 네비게이션 -->
+  <!-- 하단 고정 6탭 네비게이션 -->
   <nav class="bottom-nav" aria-label="주요 메뉴">
-    <div class="max-w-2xl mx-auto grid grid-cols-5">
+    <div class="max-w-2xl mx-auto grid grid-cols-6">
       <button type="button" class="nav-btn active" data-tab="schedule">
         <i data-lucide="calendar-days" class="w-5 h-5"></i>
-        <span>일정·동선</span>
+        <span>일정</span>
       </button>
       <button type="button" class="nav-btn" data-tab="map">
         <i data-lucide="map-pin" class="w-5 h-5"></i>
@@ -519,15 +588,19 @@
       </button>
       <button type="button" class="nav-btn" data-tab="dining">
         <i data-lucide="utensils" class="w-5 h-5"></i>
-        <span>호텔·식당</span>
+        <span>식당</span>
       </button>
       <button type="button" class="nav-btn" data-tab="insights">
         <i data-lucide="compass" class="w-5 h-5"></i>
-        <span>랩업·영감</span>
+        <span>랩업</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="weather">
+        <i data-lucide="cloud-sun" class="w-5 h-5"></i>
+        <span>날씨</span>
       </button>
       <button type="button" class="nav-btn" data-tab="english">
         <i data-lucide="message-square" class="w-5 h-5"></i>
-        <span>영어·필수</span>
+        <span>영어</span>
       </button>
     </div>
   </nav>
@@ -562,6 +635,7 @@
         label: "DAY 01 · TUE DEC 08",
         title: "JFK 도착 · 동선 체크 · 허드슨 야드",
         budget: "예상 식비 약 $95~$125 / 인 (팁 포함)",
+        weatherKey: "2026-12-08",
         steps: [
           {
             time: "10:00",
@@ -609,6 +683,7 @@
         label: "DAY 02 · WED DEC 09",
         title: "The AI Summit New York — 1일차",
         budget: "예상 식비 약 $110~$145 / 인 (팁 포함)",
+        weatherKey: "2026-12-09",
         steps: [
           {
             time: "07:10",
@@ -649,6 +724,7 @@
         label: "DAY 03 · THU DEC 10",
         title: "AI Summit 2일차 · 영감 투어 · 송별 만찬",
         budget: "예상 식비 약 $105~$145 / 인 (팁 포함)",
+        weatherKey: "2026-12-10",
         steps: [
           {
             time: "08:00–16:30",
@@ -680,6 +756,7 @@
         label: "DAY 04 · FRI DEC 11",
         title: "체크아웃 · JFK 12:00 귀국편",
         budget: "조식 약 $15 / 인 + 공항 차량 약 $105 / 4인",
+        weatherKey: "2026-12-11",
         steps: [
           {
             time: "06:45",
@@ -1090,11 +1167,14 @@
     function renderDayTimeline() {
       const data = SCHEDULE_DATA[state.selectedDay];
       const container = document.getElementById("day-timeline");
+      const wDay = TRIP_WEATHER.find(x => x.date === data.weatherKey);
+      const wBadge = wDay ? `<p class="text-xs text-neutral-300 border-t border-neutral-800 pt-2 mt-2 flex flex-wrap items-center justify-between gap-2"><span>${wDay.cond} · ${wDay.minC}~${wDay.maxC}°C</span><span>일출 ${wDay.sunrise} / 일몰 ${wDay.sunset}</span></p>` : "";
       let html = `
         <div class="bg-black text-white rounded-xl p-4 space-y-1">
           <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">${data.label}</p>
           <h3 class="fs-title font-bold">${data.title}</h3>
           <p class="text-xs text-neutral-300 pt-0.5">${data.budget}</p>
+          ${wBadge}
         </div>
       `;
 
@@ -1351,6 +1431,140 @@
       if (tabName === "map") initMapIfNeeded();
     }
 
+
+    // ==================== 6-B. 일별 날씨·일출/일몰 & 실시간 기상 (Open-Meteo) ====================
+    const TRIP_WEATHER = [
+      { date: "2026-12-08", label: "DAY 1 · 12/8 (화)", cond: "맑음", minC: 3, maxC: 9, rain: "10%", sunrise: "07:07", sunset: "16:28", note: "도착일 쾌청 · 연중 가장 빠른 일몰(16:28)" },
+      { date: "2026-12-09", label: "DAY 2 · 12/9 (수)", cond: "구름 조금", minC: 4, maxC: 11, rain: "15%", sunrise: "07:08", sunset: "16:28", note: "서밋 1일차 · 도보 이동 시 강풍 대비" },
+      { date: "2026-12-10", label: "DAY 3 · 12/10 (목)", cond: "구름 많음·비 가능", minC: 6, maxC: 11, rain: "45%", sunrise: "07:09", sunset: "16:28", note: "서밋 2일차 · 접이식 우산 및 방수화 권장" },
+      { date: "2026-12-11", label: "DAY 4 · 12/11 (금)", cond: "구름 조금", minC: 4, maxC: 10, rain: "15%", sunrise: "07:09", sunset: "16:28", note: "귀국일 오전 쌀쌀 · 공항 이동 무난" }
+    ];
+
+    function wmoToKorean(code) {
+      if (code === 0) return "맑음";
+      if ([1, 2].includes(code)) return "구름 조금";
+      if (code === 3) return "흐림";
+      if ([45, 48].includes(code)) return "안개";
+      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return "비";
+      if ([71, 73, 75, 77, 85, 86].includes(code)) return "눈";
+      if ([95, 96, 99].includes(code)) return "뇌우";
+      return "구름 조금";
+    }
+
+    function renderTripWeatherList() {
+      const container = document.getElementById("trip-weather-list");
+      if (!container) return;
+      container.innerHTML = TRIP_WEATHER.map(w => `
+        <div class="hc-card p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-black fs-sub">${w.label}</span>
+            <span class="px-2 py-0.5 rounded bg-neutral-100 text-black font-bold text-xs">${w.cond} · 강수 ${w.rain}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 text-center">
+            <div class="hc-surface p-2">
+              <p class="text-[10px] font-bold text-neutral-500">최저 / 최고</p>
+              <p class="text-sm font-extrabold text-black mt-0.5">${w.minC}° / ${w.maxC}°C</p>
+            </div>
+            <div class="hc-surface p-2">
+              <p class="text-[10px] font-bold text-neutral-500">일출</p>
+              <p class="text-sm font-bold text-black mt-0.5">${w.sunrise}</p>
+            </div>
+            <div class="hc-surface p-2">
+              <p class="text-[10px] font-bold text-neutral-500">일몰</p>
+              <p class="text-sm font-bold text-black mt-0.5">${w.sunset}</p>
+            </div>
+          </div>
+          <p class="text-xs text-neutral-600">${w.note}</p>
+        </div>
+      `).join("");
+    }
+
+    async function fetchLiveWeather(manual = false) {
+      const tempEl = document.getElementById("live-temp");
+      const descEl = document.getElementById("live-desc");
+      const feelsEl = document.getElementById("live-feels");
+      const windEl = document.getElementById("live-wind");
+      const updEl = document.getElementById("live-updated");
+      const badgeEl = document.getElementById("forecast-source-badge");
+
+      if (manual) showToast("뉴욕 실시간 날씨를 갱신 중입니다.");
+      try {
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=40.7557&longitude=-73.9938&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=America%2FNew_York&forecast_days=14";
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+
+        if (data.current) {
+          const c = data.current;
+          const tC = Math.round(c.temperature_2m);
+          const fC = Math.round(c.apparent_temperature);
+          tempEl.textContent = `${tC}°C`;
+          descEl.textContent = `${wmoToKorean(c.weather_code)} · 뉴욕 미드타운 현재`;
+          feelsEl.textContent = `체감 ${fC}°C (${Math.round(fC * 9 / 5 + 32)}°F)`;
+          windEl.textContent = `바람 ${Math.round(c.wind_speed_10m)} km/h · 습도 ${Math.round(c.relative_humidity_2m)}%`;
+          const nowStr = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+          updEl.textContent = `실시간 갱신 (한국 ${nowStr})`;
+        }
+
+        if (data.daily && Array.isArray(data.daily.time)) {
+          let updatedAny = false;
+          TRIP_WEATHER.forEach(tw => {
+            const idx = data.daily.time.indexOf(tw.date);
+            if (idx !== -1) {
+              tw.minC = Math.round(data.daily.temperature_2m_min[idx]);
+              tw.maxC = Math.round(data.daily.temperature_2m_max[idx]);
+              tw.cond = wmoToKorean(data.daily.weather_code[idx]);
+              if (data.daily.precipitation_probability_max && data.daily.precipitation_probability_max[idx] != null) {
+                tw.rain = `${data.daily.precipitation_probability_max[idx]}%`;
+              }
+              if (data.daily.sunrise && data.daily.sunrise[idx]) {
+                tw.sunrise = data.daily.sunrise[idx].slice(11, 16);
+              }
+              if (data.daily.sunset && data.daily.sunset[idx]) {
+                tw.sunset = data.daily.sunset[idx].slice(11, 16);
+              }
+              updatedAny = true;
+            }
+          });
+          if (updatedAny && badgeEl) {
+            badgeEl.textContent = "실시간 예보 연동";
+            badgeEl.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-black text-white";
+            renderTripWeatherList();
+            renderDayTimeline();
+          }
+        }
+        if (manual) showToast("실시간 날씨가 업데이트되었습니다.");
+      } catch (e) {
+        tempEl.textContent = "6°C";
+        descEl.textContent = "오프라인/예보 모드 (뉴욕 12월 평균 1~7°C)";
+        feelsEl.textContent = "실시간 연결 대기";
+        windEl.textContent = "아래 외부 링크에서 상세 기상 확인 가능";
+        updEl.textContent = "예보 데이터 표시 중";
+      }
+    }
+
+    let clockTimer = null;
+    function startDualClock() {
+      const kstEl = document.getElementById("clock-kst");
+      const estEl = document.getElementById("clock-est");
+      const fmtKst = new Intl.DateTimeFormat("ko-KR", {
+        timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", weekday: "short",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      });
+      const fmtEst = new Intl.DateTimeFormat("ko-KR", {
+        timeZone: "America/New_York", month: "2-digit", day: "2-digit", weekday: "short",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      });
+      function tick() {
+        const now = new Date();
+        if (kstEl) kstEl.textContent = fmtKst.format(now);
+        if (estEl) estEl.textContent = fmtEst.format(now);
+      }
+      if (clockTimer) clearInterval(clockTimer);
+      tick();
+      clockTimer = setInterval(tick, 1000);
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       loadSavedState();
       applyFontScale(state.fontSize);
@@ -1358,7 +1572,13 @@
       renderRestaurants();
       renderInsightsTab();
       renderEnglishAndChecklist();
+      renderTripWeatherList();
+      startDualClock();
+      fetchLiveWeather(false);
       lucide.createIcons();
+
+      const refreshBtn = document.getElementById("refresh-weather-btn");
+      if (refreshBtn) refreshBtn.addEventListener("click", () => fetchLiveWeather(true));
 
       document.querySelectorAll(".font-scale-btn").forEach(btn => {
         btn.addEventListener("click", () => {
