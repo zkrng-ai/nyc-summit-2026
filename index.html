@@ -293,7 +293,7 @@
             data-en="Arlo Midtown Hotel"
             data-addr="351 West 38th Street, New York, NY 10018"
             data-sub="알로 미드타운 호텔 (8번가·9번가 사이)">
-            <i data-lucide="car" class="w-4 h-4"></i> 호텔 우버 카드
+            <i data-lucide="car" class="w-4 h-4"></i> 호텔로 차량 호출
           </button>
           <button type="button" class="hc-btn-outline w-full show-card-btn"
             data-title="UBER · VENUE"
@@ -302,7 +302,7 @@
             data-en="Javits Center Main Entrance"
             data-addr="429 11th Avenue, New York, NY 10001"
             data-sub="재비츠 센터 정문">
-            <i data-lucide="building-2" class="w-4 h-4"></i> 행사장 우버 카드
+            <i data-lucide="building-2" class="w-4 h-4"></i> 행사장으로 차량 호출
           </button>
         </div>
       </div>
@@ -1114,7 +1114,7 @@
     ];
 
     const CHECKLIST_ITEMS = [
-      { id: "c1", text: "여권 및 ESTA 승인서" },
+      { id: "c1", text: "B1/B2 비자 부착 여권 (유효기간 확인)" },
       { id: "c2", text: "AI Summit NY 2026 등록 QR코드" },
       { id: "c3", text: "Arlo Midtown 예약서 & 항공권 E-티켓" },
       { id: "c4", text: "방풍 코트 · 목도리 · 장갑 · 방수 신발" },
@@ -1212,7 +1212,7 @@
             data-lat="${step.showCard.lat || ''}" data-lng="${step.showCard.lng || ''}"
             data-en="${step.showCard.en}"
             data-addr="${step.showCard.addr}" data-sub="${step.showCard.sub}">
-            <i data-lucide="car" class="w-4 h-4"></i> 우버 카드 (Uber·Lyft 호출)
+            <i data-lucide="car" class="w-4 h-4"></i> Uber · Lyft 바로 호출
           </button>` : "";
         const mapBtn = step.mapUrl ? `
           <a href="${step.mapUrl}" target="_blank" rel="noopener" class="hc-btn-outline w-full mt-2">
@@ -1303,7 +1303,7 @@
                 data-lat="${p.lat}" data-lng="${p.lng}"
                 data-en="${p.name.split(' (')[0]}"
                 data-addr="${p.address}"
-                data-sub="${p.name}">${p.id === "arlo" ? "호텔 우버" : "우버 카드"}</button>
+                data-sub="${p.name}">차량 호출</button>
               <a href="${gmapsUrl}" target="_blank" rel="noopener" class="hc-btn-black text-xs">길찾기</a>
             </div>
           </div>`;
@@ -1348,7 +1348,7 @@
               <button type="button" class="hc-btn-ghost text-xs show-card-btn"
                 data-title="UBER · RESTAURANT" data-place="${r.name.split(' (')[0]}"
                 data-en="${r.name.split(' (')[0]}"
-                data-addr="${r.address}" data-sub="${r.name}">우버 카드</button>
+                data-addr="${r.address}" data-sub="${r.name}">차량 호출</button>
               <a href="${gmapsUrl}" target="_blank" rel="noopener" class="hc-btn-black text-xs">길찾기</a>
               <a href="${r.website}" target="_blank" rel="noopener" class="hc-btn-outline text-xs">웹사이트</a>
             </div>
@@ -1395,7 +1395,7 @@
               <button type="button" class="hc-btn-ghost text-xs show-card-btn"
                 data-title="UBER · INSIGHT PLACE" data-place="${s.name.split(' (')[0]}"
                 data-en="${s.name.split(' (')[0]}"
-                data-addr="${s.address}" data-sub="${s.name}">우버 카드</button>
+                data-addr="${s.address}" data-sub="${s.name}">차량 호출</button>
               <a href="${gmapsUrl}" target="_blank" rel="noopener" class="hc-btn-black text-xs">길찾기</a>
               <a href="${s.website}" target="_blank" rel="noopener" class="hc-btn-outline text-xs">웹사이트</a>
             </div>
