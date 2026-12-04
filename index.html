@@ -383,13 +383,18 @@
         <div class="max-w-6xl mx-auto px-4 lg:px-8 py-9 lg:py-11">
           <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 pb-6 border-b border-neutral-800">
             <div>
-              <p class="text-[11px] font-extrabold tracking-[0.18em] text-neutral-400 uppercase">CORE PURPOSE · EXECUTIVE PROGRAM</p>
-              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-1.5">AI Summit 상세 일정 &amp; 펑션별 세션 가이드</h2>
-              <p class="text-xs sm:text-sm text-neutral-400 mt-1.5">12개 공식 트랙 · 일자별 타임테이블 · 2026 확정 연사 매핑 — 본인 펑션을 누르면 맞춤 세션으로 바로 이동합니다.</p>
+              <p class="text-[11px] font-extrabold tracking-[0.18em] text-neutral-400 uppercase">CORE PURPOSE · AI SUMMIT CONCIERGE</p>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-1.5">AI Summit 공식 아젠다 &amp; 본부별 맞춤 세션</h2>
+              <p class="text-xs sm:text-sm text-neutral-400 mt-1.5">11개 공식 콘퍼런스 트랙 + 별도 VIP 프로그램 · 패스별 입장 필터 · 3인 통합 일정 충돌 감지</p>
             </div>
-            <button type="button" class="summit-role-jump inline-flex items-center gap-2 px-4 py-2.5 bg-white text-[#111111] text-xs font-extrabold tracking-wider uppercase hover:bg-neutral-200 transition-colors self-start lg:self-auto" data-jump-role="all">
-              전체 아젠다 보기 ↗
-            </button>
+            <div class="flex flex-wrap gap-2 self-start lg:self-auto">
+              <button type="button" class="summit-sub-jump inline-flex items-center gap-1.5 px-4 py-2.5 bg-white text-[#111111] text-xs font-extrabold tracking-wider uppercase hover:bg-neutral-200 transition-colors" data-jump-sub="agenda">
+                전체 일정표 ↗
+              </button>
+              <button type="button" class="summit-sub-jump inline-flex items-center gap-1.5 px-4 py-2.5 border border-neutral-600 text-white text-xs font-extrabold tracking-wider uppercase hover:border-white transition-colors" data-jump-sub="myschedule">
+                나의 일정 · 그룹 통합
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-6">
@@ -489,83 +494,242 @@
       </div>
     </section>
 
-    <!-- ==================== 2. SUMMIT (AI SUMMIT 2026 상세 일정 & 펑션별 추천) ==================== -->
+    <!-- ==================== 2. SUMMIT (AI SUMMIT CONCIERGE · 초행자 친화 UX) ==================== -->
     <section id="tab-summit" class="tab-panel hidden">
-      <!-- 상단 고정 펑션별 필터 바 -->
-      <div class="sticky top-[88px] z-30 bg-white hairline-b">
-        <div class="max-w-6xl mx-auto px-4 lg:px-8 flex items-center gap-5 overflow-x-auto no-scrollbar" id="summit-role-filters">
-          <button type="button" class="filter-tab active py-3.5" data-summit-role="all">ALL 전체</button>
-          <button type="button" class="filter-tab py-3.5" data-summit-role="mgmt">경영지원</button>
-          <button type="button" class="filter-tab py-3.5" data-summit-role="it">IT</button>
-          <button type="button" class="filter-tab py-3.5" data-summit-role="biz">사업지원</button>
-          <button type="button" class="filter-tab py-3.5" data-summit-role="finplus">Finance</button>
-          <button type="button" class="filter-tab py-3.5" data-summit-role="saved">★ 저장 (<span id="summit-saved-count">0</span>)</button>
+      <!-- 최상단 행사 날짜·장소 + 이해하기 쉬운 패스 선택 바 -->
+      <div class="bg-[#0A0A0A] text-white border-b border-neutral-800">
+        <div class="max-w-6xl mx-auto px-4 lg:px-8 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-extrabold tracking-[0.14em] text-neutral-400 uppercase">
+              <span>DEC 09–10, 2026</span>
+              <span>·</span>
+              <span>JAVITS CENTER (429 11TH AVE, NY)</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">THE AI SUMMIT NEW YORK 2026</h2>
+            <p class="text-xs text-neutral-400">11개 공식 콘퍼런스 트랙 + 별도 VIP 프로그램 · 최종 공식 확인: <strong class="text-neutral-200">2026-12-04 18:40 KST</strong></p>
+          </div>
+
+          <!-- 보유 패스 유형 선택 (초행자도 바로 이해할 수 있는 설명 병기) -->
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[11px] font-bold text-neutral-400">보유하신 패스 선택 <span class="font-normal text-neutral-500">(입장 가능 세션 자동 표시)</span></span>
+            <div class="inline-flex border border-neutral-700 overflow-hidden" id="summit-pass-selector" role="group" aria-label="보유 패스 유형 선택">
+              <button type="button" class="pass-btn px-3 py-1.5 text-xs font-bold text-neutral-300 hover:text-white" data-pass="vip">VIP <span class="hidden sm:inline font-normal opacity-75">전체+라운지</span></button>
+              <button type="button" class="pass-btn px-3 py-1.5 text-xs font-extrabold bg-white text-[#111111]" data-pass="delegate">Delegate <span class="hidden sm:inline font-normal opacity-75">정규 전체</span></button>
+              <button type="button" class="pass-btn px-3 py-1.5 text-xs font-bold text-neutral-300 hover:text-white" data-pass="expo">Expo <span class="hidden sm:inline font-normal opacity-75">오픈 무대</span></button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="max-w-6xl mx-auto px-4 lg:px-8 py-8 lg:py-12 space-y-12">
-        <!-- 헤더 + 공식 아젠다 바로가기 -->
-        <div class="pb-6 border-b-2 border-[#111111] flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
-          <div class="space-y-1.5">
-            <p class="text-[11px] font-extrabold tracking-[0.16em] text-[#7D7D7D] uppercase">THE AI SUMMIT NEW YORK 2026 · JAVITS CENTER</p>
-            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111111]">SUMMIT PROGRAM</h2>
-            <p class="fs-sub text-[#7D7D7D]">7,500+ 참가자 · 400+ 연사 · 12개 공식 스테이지 · Dec 09–10, 2026 (Pre-Day Dec 08)</p>
+      <!-- 상단 고정 4개 서브메뉴 (초행자 최적 순서: 본부별 추천 → 전체 일정표 → 나의 일정 → 현장 가이드) -->
+      <div class="sticky top-[88px] z-30 bg-white hairline-b">
+        <div class="max-w-6xl mx-auto px-4 lg:px-8 flex items-center gap-6 overflow-x-auto no-scrollbar" id="summit-subnav">
+          <button type="button" class="filter-tab active py-3.5" data-summit-sub="recommend">본부별 추천</button>
+          <button type="button" class="filter-tab py-3.5" data-summit-sub="agenda">전체 일정표</button>
+          <button type="button" class="filter-tab py-3.5" data-summit-sub="myschedule">나의 일정 (<span id="my-sched-badge">0</span>)</button>
+          <button type="button" class="filter-tab py-3.5" data-summit-sub="onsite">현장 가이드</button>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 lg:px-8 py-7 lg:py-10">
+        <!-- 초행자용 1줄 행사 흐름 바 (모든 뷰 상단에서 하루 동선을 직관적으로 파악) -->
+        <div class="mb-7 bg-[#EDE9E9] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#111111]">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span class="font-extrabold uppercase tracking-wider text-[10px] px-1.5 py-0.5 bg-[#111111] text-white">하루 흐름</span>
+            <span><strong>08:00</strong> QR 배지 수령</span>
+            <span class="text-[#7D7D7D]">→</span>
+            <span><strong>08:45</strong> Hall D 키노트</span>
+            <span class="text-[#7D7D7D]">→</span>
+            <span><strong>09:30~</strong> 본부별 분과 세션</span>
+            <span class="text-[#7D7D7D]">→</span>
+            <span><strong>18:00</strong> 폐장 <span class="text-[#7D7D7D]">(2일차 16:30)</span></span>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <a href="https://newyork.theaisummit.com/conference-program/" target="_blank" rel="noopener" class="btn-ink">공식 실시간 아젠다 ↗</a>
-            <a href="https://newyork.theaisummit.com/conference-program/premium-stages/" target="_blank" rel="noopener" class="btn-line">12개 트랙 공식 안내 ↗</a>
+          <button type="button" class="summit-sub-inline text-[11px] font-extrabold underline text-[#111111]" data-goto-sub="onsite">입장 게이트·패스 안내 →</button>
+        </div>
+
+        <!-- SUBVIEW 1: 본부별 추천 (기본 진입 화면 — 세부 업무 필터 + 세션 추천 + 트랙 개요) -->
+        <div id="summit-view-recommend" class="summit-subview space-y-8">
+          <!-- 본부 선택 + 세부 업무 필터 -->
+          <div class="space-y-4 pb-5 hairline-b">
+            <div class="flex flex-wrap items-center gap-2" id="rec-dept-tabs">
+              <button type="button" class="px-4 py-2 text-xs sm:text-sm font-extrabold bg-[#111111] text-white border border-[#111111]" data-rec-dept="mgmt">경영지원 본부</button>
+              <button type="button" class="px-4 py-2 text-xs sm:text-sm font-bold bg-white text-[#111111] border border-[#CDCDCD]" data-rec-dept="it">IT 본부</button>
+              <button type="button" class="px-4 py-2 text-xs sm:text-sm font-bold bg-white text-[#111111] border border-[#CDCDCD]" data-rec-dept="biz">사업지원 본부</button>
+              <button type="button" class="px-4 py-2 text-xs sm:text-sm font-bold bg-white text-[#111111] border border-[#CDCDCD]" data-rec-dept="finance">Finance (금융 공통)</button>
+            </div>
+            <!-- 세부 업무 필터 칩 (동적 렌더링) -->
+            <div class="flex flex-wrap items-center gap-1.5" id="rec-subfunc-chips"></div>
+          </div>
+
+          <!-- 본부 브리프 -->
+          <div id="rec-dept-brief"></div>
+
+          <!-- A. 세션 단위 맞춤 추천 -->
+          <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 pb-2 hairline-b">
+              <div>
+                <p class="text-[11px] font-extrabold tracking-[0.14em] text-[#7D7D7D] uppercase">RECOMMENDED SESSIONS</p>
+                <h3 id="rec-sessions-heading" class="text-xl font-extrabold text-[#111111] mt-0.5">세션 단위 맞춤 추천</h3>
+              </div>
+              <div class="flex items-center gap-2 text-[10px] font-extrabold">
+                <span class="px-2 py-0.5 bg-[#111111] text-white">MUST SEE</span>
+                <span class="px-2 py-0.5 bg-[#555555] text-white">RECOMMENDED</span>
+                <span class="px-2 py-0.5 border border-[#111111] text-[#111111]">OPTIONAL</span>
+              </div>
+            </div>
+            <div id="rec-sessions-list" class="space-y-5"></div>
+          </div>
+
+          <!-- B. 트랙 단위 추천 (11개 공식 콘퍼런스 트랙 + 별도 VIP 프로그램) -->
+          <div class="space-y-4 pt-4">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 pb-2 hairline-b">
+              <div>
+                <p class="text-[11px] font-extrabold tracking-[0.14em] text-[#7D7D7D] uppercase">11 CONFERENCE TRACKS + VIP PROGRAM</p>
+                <h3 class="text-xl font-extrabold text-[#111111] mt-0.5">관련 공식 트랙 &amp; 관심 트랙 저장</h3>
+              </div>
+              <span class="text-xs text-[#7D7D7D]">☆ 관심 트랙은 개별 세션 일정과 별도 관리됩니다</span>
+            </div>
+            <div id="rec-tracks-list" class="divide-y divide-[#CDCDCD] border-y border-[#CDCDCD]"></div>
           </div>
         </div>
 
-        <!-- 선택된 펑션 헤드 맞춤 브리프 (동적 렌더링) -->
-        <div id="summit-role-brief"></div>
-
-        <!-- A. 일자별 공식 마스터 타임테이블 -->
-        <div class="space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 pb-3 hairline-b">
-            <div>
-              <p class="text-[11px] font-extrabold tracking-[0.14em] text-[#7D7D7D] uppercase">OFFICIAL MASTER TIMETABLE</p>
-              <h3 class="text-xl font-extrabold text-[#111111] mt-0.5">일자별 공식 타임테이블</h3>
+        <!-- SUBVIEW 2: 전체 일정표 (본행사 12/9 · 12/10 날짜별 시간순 + 동일 시간대 복수 세션 비교) -->
+        <div id="summit-view-agenda" class="summit-subview hidden space-y-6">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 hairline-b">
+            <!-- 날짜 선택 (본행사 2일만 깔끔하게) -->
+            <div class="flex flex-wrap items-center gap-2" id="agenda-day-tabs">
+              <button type="button" class="px-4 py-2 text-xs sm:text-sm font-extrabold border border-[#111111] bg-[#111111] text-white" data-agenda-day="day1">DEC 09 (DAY 01 · 수)</button>
+              <button type="button" class="px-4 py-2 text-xs sm:text-sm font-bold border border-[#CDCDCD] text-[#7D7D7D] bg-white" data-agenda-day="day2">DEC 10 (DAY 02 · 목)</button>
             </div>
-            <div class="flex items-center gap-1.5" id="summit-day-tabs" role="tablist">
-              <button type="button" class="px-3 py-1.5 text-xs font-bold border border-[#CDCDCD] text-[#7D7D7D] bg-white" data-summit-day="day0">DEC 08 (PRE)</button>
-              <button type="button" class="px-3 py-1.5 text-xs font-bold border border-[#111111] bg-[#111111] text-white" data-summit-day="day1">DEC 09 (DAY 1)</button>
-              <button type="button" class="px-3 py-1.5 text-xs font-bold border border-[#CDCDCD] text-[#7D7D7D] bg-white" data-summit-day="day2">DEC 10 (DAY 2)</button>
+            <!-- 본부 강조 필터 -->
+            <div class="flex flex-wrap items-center gap-1.5" id="agenda-highlight-filters">
+              <span class="text-[11px] font-bold text-[#7D7D7D] mr-1">본부 강조:</span>
+              <button type="button" class="px-2.5 py-1 text-xs font-extrabold bg-[#111111] text-white border border-[#111111]" data-agenda-hl="all">전체</button>
+              <button type="button" class="px-2.5 py-1 text-xs font-bold bg-white text-[#111111] border border-[#CDCDCD]" data-agenda-hl="mgmt">경영지원</button>
+              <button type="button" class="px-2.5 py-1 text-xs font-bold bg-white text-[#111111] border border-[#CDCDCD]" data-agenda-hl="it">IT</button>
+              <button type="button" class="px-2.5 py-1 text-xs font-bold bg-white text-[#111111] border border-[#CDCDCD]" data-agenda-hl="biz">사업지원</button>
+              <button type="button" class="px-2.5 py-1 text-xs font-bold bg-white text-[#111111] border border-[#CDCDCD]" data-agenda-hl="finance">Finance</button>
             </div>
           </div>
-          <div id="summit-timetable"></div>
-          <p class="text-xs text-[#7D7D7D] leading-relaxed">
-            ※ 2026 공식 운영 프레임워크(등록·키노트·전시장 개폐장 및 Pre-Day 포럼) 기준입니다. 세부 분과별 분 단위 룸 배정은 행사 직전 업데이트되므로 위 <a href="https://newyork.theaisummit.com/conference-program/" target="_blank" rel="noopener" class="underline font-bold text-[#111111]">공식 실시간 아젠다(Personalized Agenda Builder)</a> 및 행사 앱에서 최종 확인하세요.
-          </p>
-        </div>
 
-        <!-- B. 펑션별 추천 트랙 & 2026 확정 연사 매핑 -->
-        <div class="space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 pb-3 hairline-b">
-            <div>
-              <p class="text-[11px] font-extrabold tracking-[0.14em] text-[#7D7D7D] uppercase">12 OFFICIAL TRACKS &amp; CONFIRMED 2026 SPEAKERS</p>
-              <h3 id="summit-tracks-heading" class="text-xl font-extrabold text-[#111111] mt-0.5">전체 공식 트랙 &amp; 펑션별 추천</h3>
-            </div>
-            <span class="text-xs text-[#7D7D7D]">☆ 저장을 누르면 본인 관심 트랙만 모아볼 수 있습니다</span>
+          <div id="agenda-pass-notice"></div>
+          <div id="agenda-timeline-container" class="space-y-8"></div>
+
+          <div class="bg-[#EDE9E9] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+            <p class="text-[#111111] leading-relaxed">※ 공식 Informa Connect / AI Summit NY 2026 확정 세션 기준입니다. 실시간 변경·추가 분과 세션은 공식 아젠다에서 확인하세요.</p>
+            <a href="https://newyork.theaisummit.com/conference-program/" target="_blank" rel="noopener" class="btn-ink shrink-0">공식 실시간 아젠다 ↗</a>
           </div>
-          <div id="summit-tracks-list" class="divide-y divide-[#CDCDCD] border-y border-[#CDCDCD]"></div>
         </div>
 
-        <!-- C. 현장 입장·동선 빠른 참조 -->
-        <div class="bg-[#EDE9E9] p-6">
-          <p class="text-[11px] font-extrabold tracking-[0.14em] text-[#7D7D7D] uppercase mb-4">ON-SITE ACCESS QUICK REFERENCE</p>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
-            <div>
-              <p class="text-xs font-extrabold text-[#111111] uppercase tracking-wider">입장 게이트 (패스별)</p>
-              <p class="text-xs text-[#111111] mt-1.5 leading-relaxed"><strong>VIP All Access · 연사:</strong> Hall 1A<br><strong>Delegate · Expo 패스:</strong> Hall 1C / 1D</p>
+        <!-- SUBVIEW 3: 나의 일정 (개인별·3인 그룹 통합 + 시간 충돌 & 이동시간 경고) -->
+        <div id="summit-view-myschedule" class="summit-subview hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 hairline-b">
+            <div class="flex flex-wrap items-center gap-2" id="my-sched-person-tabs">
+              <button type="button" class="px-3.5 py-2 text-xs sm:text-sm font-extrabold bg-[#111111] text-white border border-[#111111]" data-sched-person="group">3인 통합 일정</button>
+              <button type="button" class="px-3.5 py-2 text-xs sm:text-sm font-bold bg-white text-[#111111] border border-[#CDCDCD]" data-sched-person="mgmt">경영지원</button>
+              <button type="button" class="px-3.5 py-2 text-xs sm:text-sm font-bold bg-white text-[#111111] border border-[#CDCDCD]" data-sched-person="it">IT</button>
+              <button type="button" class="px-3.5 py-2 text-xs sm:text-sm font-bold bg-white text-[#111111] border border-[#CDCDCD]" data-sched-person="biz">사업지원</button>
             </div>
-            <div>
-              <p class="text-xs font-extrabold text-[#111111] uppercase tracking-wider">차량 하차 &amp; 도보</p>
-              <p class="text-xs text-[#111111] mt-1.5 leading-relaxed">Uber/택시 전용 하차: <strong>38th St &amp; 11th Ave</strong><br>Arlo Midtown 호텔에서 도보 약 10~12분</p>
+            <button type="button" id="preset-recommended-btn" class="px-3.5 py-2 text-xs font-extrabold border border-[#111111] text-[#111111] hover:bg-[#111111] hover:text-white transition-colors self-start sm:self-auto">
+              본부별 MUST SEE 자동 채우기
+            </button>
+          </div>
+
+          <div id="my-sched-alerts"></div>
+          <div id="my-sched-timeline" class="space-y-6"></div>
+          <div id="my-saved-tracks-box" class="pt-4 border-t-2 border-[#111111]"></div>
+        </div>
+
+        <!-- SUBVIEW 4: 현장 가이드 (처음 방문하는 분을 위한 3-STEP 안내 · 패스별 출입 · Hall 1C/1D 차이) -->
+        <div id="summit-view-onsite" class="summit-subview hidden space-y-10">
+          <!-- 1. AI Summit 처음 방문하는 분을 위한 3-STEP 이용 가이드 -->
+          <div class="space-y-4">
+            <div class="pb-2 hairline-b">
+              <p class="text-[11px] font-extrabold tracking-[0.14em] text-[#7D7D7D] uppercase">FIRST-TIMER GUIDE</p>
+              <h3 class="text-xl font-extrabold text-[#111111] mt-0.5">처음 방문하는 분을 위한 현장 3-STEP 안내</h3>
             </div>
-            <div>
-              <p class="text-xs font-extrabold text-[#111111] uppercase tracking-wider">QR 배지 &amp; 복장</p>
-              <p class="text-xs text-[#111111] mt-1.5 leading-relaxed">공식 앱 QR코드(미수신 시 <a href="mailto:aievents@informa.com" class="underline font-bold">aievents@informa.com</a>)<br>드레스코드: Business Casual</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="border border-[#CDCDCD] p-5 space-y-2">
+                <span class="text-2xl font-extrabold text-[#111111]">01</span>
+                <p class="text-sm font-extrabold text-[#111111]">QR 코드로 배지 수령 (08:00~)</p>
+                <p class="text-xs text-[#444] leading-relaxed">호텔(Arlo Midtown)에서 도보 10~12분 거리입니다. 행사 앱의 QR 코드를 보여주고 목걸이 배지를 받으세요. 배지가 있어야 각 홀 입장이 가능합니다.</p>
+              </div>
+              <div class="border border-[#CDCDCD] p-5 space-y-2">
+                <span class="text-2xl font-extrabold text-[#111111]">02</span>
+                <p class="text-sm font-extrabold text-[#111111]">오전 키노트 → 본부별 분산 (08:45~)</p>
+                <p class="text-xs text-[#444] leading-relaxed">08:45 Hall D 키노트를 함께 들은 뒤, 09:30 전시장(Halls A·B·C) 오픈과 함께 본부별 추천 스테이지로 분산 이동하면 가장 효율적입니다.</p>
+              </div>
+              <div class="border border-[#CDCDCD] p-5 space-y-2">
+                <span class="text-2xl font-extrabold text-[#111111]">03</span>
+                <p class="text-sm font-extrabold text-[#111111]">홀 간 이동은 10분 여유 확보</p>
+                <p class="text-xs text-[#444] leading-relaxed">Javits Center는 매우 넓어 스테이지 이동에 5~10분 소요됩니다. [나의 일정] 탭에서 시간 충돌과 이동시간 촉박 구간을 미리 점검해 두세요.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. 패스별 출입 가능 범위 & 11개 공식 콘퍼런스 트랙 + 별도 VIP 프로그램 -->
+          <div class="space-y-4">
+            <div class="pb-2 hairline-b">
+              <p class="text-[11px] font-extrabold tracking-[0.14em] text-[#7D7D7D] uppercase">PASS ACCESS MATRIX</p>
+              <h3 class="text-xl font-extrabold text-[#111111] mt-0.5">패스별 입장 가능 트랙 (11개 공식 트랙 + 별도 VIP 프로그램)</h3>
+            </div>
+            <div class="overflow-x-auto border border-[#CDCDCD]">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-[#111111] text-white text-[11px] uppercase tracking-wider">
+                  <tr>
+                    <th class="p-3">패스 종류</th>
+                    <th class="p-3">입장 가능 트랙 및 구역</th>
+                    <th class="p-3">Finance Stage</th>
+                    <th class="p-3">입장 게이트</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#CDCDCD] bg-white">
+                  <tr>
+                    <td class="p-3 font-extrabold">VIP All Access</td>
+                    <td class="p-3">11개 공식 콘퍼런스 트랙 전체 + <strong>별도 VisionAIres VIP 프로그램 &amp; 라운지</strong> + 전시장 + 리셉션</td>
+                    <td class="p-3 font-bold text-[#111111]">가능</td>
+                    <td class="p-3 font-bold">Hall 1A</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-extrabold">Delegate Pass</td>
+                    <td class="p-3">11개 공식 콘퍼런스 트랙 전체 (Headliners, Finance, Applied AI, AI Cybersecurity, Beyond AI at Scale, Data Excellence, Augmented Intelligence, Next Generation, Creative AI, Impact Arena, Start-up &amp; Investor) + 워크숍·마스터클래스 + 전시장</td>
+                    <td class="p-3 font-bold text-[#111111]">가능</td>
+                    <td class="p-3 font-bold">Hall 1C / 1D*</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-extrabold">Data Excellence Pass</td>
+                    <td class="p-3">Data Excellence 트랙 + Headliners + Expo 스테이지(Creative AI, Impact Arena, Start-up) + 전시장</td>
+                    <td class="p-3 font-bold text-red-700">입장 불가</td>
+                    <td class="p-3">Hall 1C / 1D*</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-extrabold">Expo Pass</td>
+                    <td class="p-3">Headliners + Expo 스테이지(Creative AI, Impact Arena, Start-up &amp; Investor Village) + 전시장</td>
+                    <td class="p-3 font-bold text-red-700">입장 불가</td>
+                    <td class="p-3">Hall 1C / 1D*</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 3. Hall 1C / 1D 공식 자료 간 차이 및 현장 안내 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="bg-[#EDE9E9] p-5 space-y-2.5">
+              <p class="text-[11px] font-extrabold tracking-[0.14em] text-[#111111] uppercase">⚠️ 공식 자료 간 입구 표기 차이 (Hall 1C vs 1D)</p>
+              <p class="text-xs sm:text-sm text-[#111111] leading-relaxed">
+                <strong>VIP All Access · 연사 · 전시자</strong>는 모든 공식 페이지에서 <strong>Hall 1A</strong>로 동일합니다.<br>
+                반면 <strong>Delegate · Expo 패스</strong> 입구는 <a href="https://newyork.theaisummit.com/about/faqs/" target="_blank" rel="noopener" class="underline font-bold">공식 FAQ</a>에는 <strong>Hall 1C</strong>로, <a href="https://newyork.theaisummit.com/visiting-essentials/" target="_blank" rel="noopener" class="underline font-bold">Visiting Essentials</a>에는 <strong>Hall 1D</strong>로 다르게 표기되어 있습니다. Hall 1C와 1D는 바로 인접해 있으므로 12/8 오후 사전 답사 또는 12/9 현장 안내 표지판을 따르시면 됩니다.
+              </p>
+            </div>
+            <div class="border border-[#CDCDCD] p-5 space-y-2.5">
+              <p class="text-[11px] font-extrabold tracking-[0.14em] text-[#7D7D7D] uppercase">본행사 운영 · QR 배지 · 긴급 연락처</p>
+              <ul class="text-xs sm:text-sm text-[#111111] space-y-1.5 leading-relaxed">
+                <li><strong>12/9 (수) Day 1:</strong> 08:00 등록 · 08:45 키노트(Hall D) · 09:30~18:00 전시장 (리셉션 패스 19:00)</li>
+                <li><strong>12/10 (목) Day 2:</strong> 08:00 등록 · 08:45 키노트(Hall D) · 09:30~16:30 전시장 (일부 페이지 17:00 표기)</li>
+                <li><strong>차량 하차 지점:</strong> 38th St &amp; 11th Ave 전용 하차장 (호텔 도보 10~12분)</li>
+                <li><strong>QR 코드 문의:</strong> 공식 앱 내 QR 지참 · 미수신 시 <a href="mailto:aievents@informa.com" class="underline font-bold">aievents@informa.com</a> · Javits 대표 212-216-2000 / 응급 212-216-2222</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -1347,589 +1511,527 @@
     ];
 
 
-    // ==================== 1B. AI SUMMIT 2026 펑션별 추천 & 공식 프로그램 데이터 ====================
-    const SUMMIT_ROLES = {
-      all: {
-        label: "전체 아젠다 (3개 본부 · Finance)",
-        short: "ALL",
-        scope: "경영지원 · IT · 사업지원 본부장 + Finance",
-        goal: "오전에는 Headliners Stage 키노트로 글로벌 C-Suite의 전사 전략을 함께 청취하고, 09:30 이후에는 각 본부장님이 담당 펑션 1순위 트랙을 분산 참관합니다. 여유 시간에는 'Finance' 탭의 금융사 공통 추천 트랙(글로벌 은행 사례·정량 ROI·핀테크 스카우팅)을 추가로 청취하시면 저녁 랩업의 시야가 훨씬 넓어집니다.",
-        primaryStages: ["Headliners Stage", "Finance Stage", "Applied AI", "Beyond AI at Scale", "AI Cybersecurity"],
-        checklistTip: "각 연사 우측의 [상세보기]를 누르면 연사 약력과 주요 발표 주제를 자세히 확인할 수 있습니다."
-      },
+    // ==================== 1B. AI SUMMIT 2026 공식 세션 & 본부별 세부 추천 데이터 ====================
+    const AGENDA_LAST_VERIFIED = "2026-12-04 18:40 KST";
+
+    const PASS_RANK = { expo: 1, delegate: 2, vip: 3 };
+    const PASS_LABEL = {
+      all: "All Passes (Expo · Delegate · VIP)",
+      delegate: "Delegate · VIP 전용",
+      vip: "VIP All Access 전용",
+      separate: "별도 등록/초대 필요"
+    };
+
+    const DEPT_CONFIG = {
       mgmt: {
-        label: "경영지원 본부장",
+        name: "경영지원 본부",
         short: "경영지원",
-        scope: "HR · Infra · 기업문화 · 홍보 · 대관 · 법무",
-        goal: "AI 도입에 따른 인력·직무 재설계(HR/기업문화), 프라이버시·규제·AI 거버넌스(법무/대관), 그리고 생성형 AI 기반 브랜드·홍보·커뮤니케이션 혁신 사례 확보에 집중합니다.",
-        primaryStages: ["Beyond AI at Scale", "Augmented Intelligence", "Creative AI", "Headliners Stage"],
-        checklistTip: "핵심 연사: Jennifer Yang (Global Bank), Pamela Gupta (Trusted AI), Pooja Chandiramani (Coach), Axel Threlfall (Reuters)"
+        subfuncs: ["전체", "HR", "Infra", "기업문화", "홍보", "대관", "법무"],
+        goal: "AI 도입에 따른 인력·직무 재설계(HR/기업문화), 글로벌 AI 규제·내부통제·프라이버시(법무/대관), 그리고 브랜드·홍보 혁신 및 업무 인프라 전략을 실전 세션 중심으로 확보합니다."
       },
       it: {
-        label: "IT 본부장",
+        name: "IT 본부",
         short: "IT",
-        scope: "엔터프라이즈 아키텍처 · AI 인프라 · 데이터 · 보안",
-        goal: "프로토타입을 넘어 실제 프로덕션·레거시 환경에 에이전틱 AI를 배포하는 아키텍처, AI-Ready 데이터 거버넌스, 그리고 자율 AI 에이전트 보안(CAIO×CISO) 프레임워크를 집중 점검합니다.",
-        primaryStages: ["AI Cybersecurity", "Data Excellence", "Applied AI", "Next Generation"],
-        checklistTip: "핵심 연사: Wayne Filin-Matthews (Walt Disney), Ryan Hefner (Vanguard), Arsh Arora (McKesson), Dr. Maryam Ashoori (IBM)"
+        subfuncs: ["전체", "아키텍처", "AI 인프라", "데이터", "보안"],
+        goal: "금융·고규제 환경에서 에이전틱 AI를 안전하게 배포·운영하는 아키텍처, 하이브리드/프라이빗 AI 인프라·토큰 비용 통제, AI-Ready 데이터 거버넌스, 머신 스피드 사이버 보안에 집중합니다."
       },
       biz: {
-        label: "사업지원 본부장",
+        name: "사업지원 본부",
         short: "사업지원",
-        scope: "상담(CS/CX) · 심사 · 채권회수 · 리스크관리",
-        goal: "글로벌 대형 금융사(TD Bank, Wells Fargo, JPMorgan Chase)의 AI 리스크 관리, 심사·운영 자동화, 상담/고객경험(CX) 에이전트 적용 및 ROI 검증 실전 사례에 집중합니다.",
-        primaryStages: ["Finance Stage", "Applied AI", "Impact Arena", "Augmented Intelligence"],
-        checklistTip: "핵심 연사: Christophe Rougeaux (TD Bank), Bijit Ghosh (Wells Fargo), Zach Golkhou (JPMorgan Chase), Sureshmi Shlapakovsky (Audible)"
+        subfuncs: ["전체", "상담", "심사", "채권회수", "리스크관리"],
+        goal: "글로벌 대형 금융사(TD Bank, American Express, BlackRock, Scotiabank, Vanguard, LPL Financial)의 AI 리스크 관리, 금융 판단력·심사, 보이스/CX 상담 에이전트, 그리고 감사 추적성(채권·분쟁 대응 인접) 실전 세션을 집중 청취합니다.",
+        adjacentNote: {
+          "채권회수": "공식 2026 아젠다 내 '채권회수(Debt Collection)' 단독 확정 세션은 확인되지 않았습니다. 대신 채권·연체·분쟁 대응에 직접 활용 가능한 'AI 에이전트 행위 입증·감사 추적성', '고객 상담·보이스 AI 자동화', '금융 리스크·판단력' 등 관련성이 높은 인접 세션을 추천합니다."
+        }
       },
-      finplus: {
-        label: "Finance (금융사 공통 추천)",
+      finance: {
+        name: "Finance (금융사 공통 추천)",
         short: "Finance",
-        scope: "금융 AI 규제 · 글로벌 대형은행 · 핀테크 스카우팅 · ROI",
-        goal: "담당 본부 업무를 넘어 금융회사 임직원이라면 추가로 챙겨볼 핵심 트랙입니다. 글로벌 대형은행의 책임 있는 AI(Responsible AI)·디지털 무결성 기준, 타 산업 선도기업의 정량 ROI 검증 사례, 그리고 향후 PoC·제휴 후보가 될 AI 핀테크 스타트업 동향을 폭넓게 조망합니다.",
-        primaryStages: ["Finance Stage", "Headliners Stage", "Impact Arena", "Start-up & Investor"],
-        checklistTip: "전시장 팁: Expo Floor의 AI Demo Tours · The AI Trail에서 IBM, EY, Dell·NVIDIA, Glean의 금융권 엔터프라이즈 데모를 직접 비교해 보세요."
+        subfuncs: ["전체", "금융 AI 전략", "규제·거버넌스", "ROI·성과측정", "글로벌 은행"],
+        goal: "담당 본부 업무를 넘어 금융회사 임직원이라면 추가로 챙겨볼 핵심 세션입니다. 글로벌 대형은행의 책임 있는 AI·디지털 무결성 기준과 숫자로 검증된 AI ROI 사례를 폭넓게 조망합니다."
       }
     };
 
-    const SPEAKER_PROFILES = {
-      "christophe-rougeaux": {
-        name: "Christophe Rougeaux",
-        role: "Head of AI Risk Management · TD Bank",
-        track: "Finance Stage · VisionAIres VIP",
-        bio: "북미 주요 대형은행인 TD Bank에서 전사 AI 리스크 관리(AI Risk Management)를 총괄하는 임원입니다. The AI Summit New York 2026 금융 부문 핵심 연사 및 VisionAIres VIP 프로그램 패널로 참여합니다.",
-        topic: "대형 금융기관의 AI 모델 리스크 관리 체계, 생성형·에이전틱 AI 도입 시 규제 준수 및 내부 통제, 리스크 오너십 거버넌스를 다룹니다.",
-        why: "심사·채권·리스크관리 본부는 물론 금융사 전사 관점에서 'AI 리스크 통제 표준'을 벤치마킹하기에 가장 직접적인 연사입니다."
+    // 100% 공식 확인된 The AI Summit New York 2026 세션 데이터 (출처 URL 및 최종 확인 시각 포함)
+    const SUMMIT_SESSIONS = [
+      // === DEC 09 (DAY 01) ===
+      {
+        id: "d1-opening",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "09:00", end: "09:25",
+        title: "Headliners Opening Fireside Chat: Day 1",
+        summaryKo: "본행사 1일차 개막 직후 진행되는 헤드라이너 오프닝 대담. Robin Hood Foundation CFOO 등이 재무·운영 리더십과 AI 사회적 임팩트를 논의.",
+        track: "Headliners Stage", venue: "Hall D (Headliners Theatre)",
+        speakers: "Greg Taylor (CFOO, Robin Hood Foundation) · DeNora Getachew (CEO, DoSomething)",
+        passReq: "all",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNTAzMjYyMTE=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          finance: { tier: "RECOMMENDED", subfuncs: ["금융 AI 전략"], direct: true, reason: "08:45 개막식 직후 전원 함께 청취하기 좋은 오프닝 대담으로, 재무·운영 총괄 시각의 AI 전략을 조망합니다." },
+          mgmt: { tier: "OPTIONAL", subfuncs: ["대관", "기업문화"], direct: false, reason: "글로벌 기관 리더들의 책임 있는 AI 및 조직 운영 철학을 1일차 오프닝으로 가볍게 파악하기 좋습니다." }
+        }
       },
-      "bijit-ghosh": {
-        name: "Bijit Ghosh",
-        role: "Managing Director, AI/ML & Data Transformation · Wells Fargo",
-        track: "Finance Stage · 2026 Ambassador Chapter",
-        bio: "Wells Fargo에서 글로벌 AI/ML·데이터·클라우드 전환을 이끄는 Managing Director이며, 전 Deutsche Bank CTO 경력을 보유한 금융 테크놀로지 리더입니다. 2026 AI Summit NY 공식 앰배서더(Ambassador Chapter)로 프로그램 기획에도 참여했습니다.",
-        topic: "레거시 비중이 큰 대형 은행에서 AI/ML과 데이터 플랫폼을 대규모 상용화(Production)하는 전략과 측정 가능한 비즈니스 성과 창출 노하우를 공유합니다.",
-        why: "전통 금융사의 데이터·인프라 전환 과정에서 IT와 현업이 겪는 현실적 병목을 어떻게 풀었는지 확인하기 좋습니다."
+      {
+        id: "d1-hpe-workshop",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "10:00", end: "12:00",
+        title: "Unlock AI value without breaking the token budget or the trust boundary",
+        summaryKo: "금융·공공 등 고규제 산업을 위한 하이브리드·프라이빗 AI 아키텍처 심화 워크숍. 토큰 비용 예산과 보안 신뢰 경계(Trust Boundary)를 지키는 설계법.",
+        track: "Workshops", venue: "Javits Center (Workshop Room)",
+        speakers: "Akhila Aiyer (Principal Solutions Architect, HPE)",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNTAzMzEyMzE=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          it: { tier: "MUST SEE", subfuncs: ["아키텍처", "AI 인프라", "보안"], direct: true, reason: "금융권 규제 환경에서 프라이빗/하이브리드 AI 인프라를 구축할 때 가장 큰 고민인 '토큰 비용 폭증'과 '보안 신뢰 경계'를 정면으로 다룹니다." }
+        }
       },
-      "zach-golkhou": {
-        name: "Zach Golkhou",
-        role: "Director of Generative AI & Data Science · JPMorgan Chase",
-        track: "Finance Stage · 2026 Ambassador Chapter",
-        bio: "글로벌 금융 AI 선도기업 JPMorgan Chase에서 생성형 AI 및 데이터 사이언스 부문을 이끄는 디렉터이자 2026 AI Summit NY 공식 앰배서더입니다.",
-        topic: "엔터프라이즈 환경에서의 생성형 AI 실전 적용, 모델 신뢰성·평가 체계 및 대규모 금융 데이터 사이언스 운영 사례를 다룹니다.",
-        why: "글로벌 1티어 은행이 생성형 AI를 파일럿 단계에서 실제 고객·직원 업무로 어떻게 확장했는지 기준점을 잡을 수 있습니다."
+      {
+        id: "d1-glean-teams",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "10:20", end: "10:45",
+        title: "Drive Successful Results from AI Tools For Every Team",
+        summaryKo: "전 부서 임직원이 AI 도구를 실제 업무 성과로 연결하도록 만드는 도입·변화관리·활용 확산 전략 발표.",
+        track: "Headliners Stage", venue: "Hall D (Headliners Theatre)",
+        speakers: "Kelly Xu (Head of Solutions & Growth, Glean · ex-Snowflake/DocuSign)",
+        passReq: "all",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNTA4NTU2MDQ=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          mgmt: { tier: "MUST SEE", subfuncs: ["HR", "기업문화", "Infra"], direct: true, reason: "경영지원 본부가 주도하는 전사 AI 업무도구 보급, 비개발 직군 활용 확산 및 기업문화 변화관리의 실전 플레이북을 얻을 수 있습니다." },
+          finance: { tier: "RECOMMENDED", subfuncs: ["금융 AI 전략"], direct: false, reason: "AI 도입 후 실제 임직원 사용률을 높여 투자 효과를 내는 조직 정착 사례로 유익합니다." }
+        }
       },
-      "greg-taylor": {
-        name: "Greg Taylor",
-        role: "Chief Financial & Operations Officer · Robin Hood Foundation",
-        track: "Finance Stage · Headliners",
-        bio: "뉴욕 최대 규모의 비영리 재단 중 하나인 Robin Hood Foundation의 최고재무·운영책임자(CFOO)로, 2026 AI Summit NY 공식 피처드 연사입니다.",
-        topic: "재무·운영 총괄(CFOO) 시각에서 AI 투자 우선순위 설정, 운영 효율화 및 사회적 임팩트·거버넌스 균형을 다룹니다.",
-        why: "재무·운영 리더가 AI 도입 예산과 운영 효율을 어떻게 평가하는지 실무 관점을 참고할 수 있습니다."
+      {
+        id: "d1-incedo-roi",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "11:15", end: "11:40",
+        title: "Maximizing ROI with AI: Moving from cost efficiency to revenue growth",
+        summaryKo: "단순 비용 절감을 넘어 매출 성장 ROI로 전환하는 전략. AI 확장 비용의 경제학, 레거시 조직 구조·마인드셋 장벽, ROI 책임 주체(Who owns ROI) 분석.",
+        track: "Beyond AI at Scale", venue: "Beyond AI at Scale Stage",
+        speakers: "Nitin Seth (Incedo Inc.)",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/planning/UGxhbm5pbmdfNDU2NjQyMA==",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          finance: { tier: "MUST SEE", subfuncs: ["ROI·성과측정", "금융 AI 전략"], direct: true, reason: "AI 투자 대비 전사 ROI가 안 나오는 이유와 '비용 절감→매출 성장' 전환 논리를 명확히 짚어 경영진 보고에 바로 활용 가능합니다." },
+          mgmt: { tier: "RECOMMENDED", subfuncs: ["기업문화", "HR"], direct: true, reason: "기술이 아닌 '레거시 조직 구조와 일하는 방식'이 AI 전환을 막는 핵심 원인임을 다루어 조직문화 개편에 시사점을 줍니다." }
+        }
       },
-      "ritika-gunnar": {
-        name: "Ritika Gunnar",
-        role: "Chief Performance Marketing Officer (전 GM of Data & AI) · IBM",
-        track: "Headliners Stage · Creative AI",
-        bio: "IBM의 Chief Performance Marketing Officer이며, 직전까지 IBM Data & AI 부문 General Manager로서 2,500건 이상의 엔터프라이즈 AI 도입 프로젝트를 총괄했습니다.",
-        topic: "'실행 가능한 인텔리전스(Actionable Intelligence)'로의 전환, 비정형 데이터를 포함한 데이터 준비도(Data Readiness), 기업 AI 신뢰 구축 및 AI 기반 퍼포먼스 마케팅 혁신을 다룹니다.",
-        why: "전사 AI 전략(Headliners)과 홍보·마케팅 혁신(Creative AI)을 동시에 조망할 수 있는 대표 연사입니다."
+      {
+        id: "d1-google-data",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "11:18", end: "11:33",
+        title: "Ask your data anything: governed, multi-cloud analytics for every employee",
+        summaryKo: "거버넌스가 유지되는 멀티클라우드 환경에서 전 직원이 자연어로 데이터를 분석하는 Google Agentic Data Cloud 라이브 데모.",
+        track: "Expo / AI Demo Stage", venue: "Expo Floor (Halls A–C)",
+        speakers: "Google Cloud",
+        passReq: "all",
+        url: "https://app.theaisummit.com/event/the-ai-summit-new-york-2026/exhibitor/RXhoaWJpdG9yXzI1ODI3NDE=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          it: { tier: "RECOMMENDED", subfuncs: ["데이터", "AI 인프라"], direct: true, reason: "15분 압축 데모로 멀티클라우드 기반 거버넌스형 에이전틱 데이터 분석 아키텍처를 빠르게 확인할 수 있습니다." }
+        }
       },
-      "axel-threlfall": {
-        name: "Axel Threlfall",
-        role: "Editor at Large · Reuters",
-        track: "Headliners Stage · VisionAIres VIP",
-        bio: "글로벌 경제·금융 미디어 Reuters의 Editor at Large로, 다보스 포럼 등 주요 국제 행사와 AI Summit NY 메인 무대의 핵심 모더레이터·연사로 활동합니다.",
-        topic: "글로벌 CEO·C-Suite 리더들과의 대담을 통해 AI 지정학, 규제, 미디어 신뢰성 및 글로벌 기업의 AI 전략 변화를 짚습니다.",
-        why: "경영지원(홍보·대관) 관점에서 글로벌 여론·미디어가 AI 기업을 바라보는 프레임을 파악하기 좋습니다."
+      {
+        id: "d1-helaba-gov",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "11:40", end: "12:05",
+        title: "The Governance Myth: Why Control Isn't the Brake on AI",
+        summaryKo: "미국 DFS 500·FFIEC 및 유럽 GDPR·DORA 금융 규제를 총괄하는 은행 CISO가 '통제·거버넌스가 AI 혁신의 브레이크가 아닌 가속기'임을 입증하는 세션.",
+        track: "AI Cybersecurity", venue: "AI Cybersecurity Stage",
+        speakers: "Chetankumar Patel (SVP & CISO US/UK, Helaba)",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNDc5NzY3NjU=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          it: { tier: "MUST SEE", subfuncs: ["보안", "아키텍처"], direct: true, reason: "20년+ 금융 보안 경력의 현직 은행 CISO가 미국·유럽 금융 규제(DFS 500, DORA) 하에서 AI 보안 거버넌스를 어떻게 설계했는지 직접 공개합니다." },
+          mgmt: { tier: "MUST SEE", subfuncs: ["법무", "대관"], direct: true, reason: "금융권 규제 준수(법무·대관)와 AI 혁신 속도를 양립시키는 내부통제 프레임워크의 가장 실질적인 레퍼런스입니다." },
+          finance: { tier: "MUST SEE", subfuncs: ["규제·거버넌스", "글로벌 은행"], direct: true, reason: "금융사 임직원이라면 반드시 들어야 할 글로벌 은행권 AI 규제 대응 실전 사례입니다." }
+        }
       },
-      "elise-neel": {
-        name: "Elise Neel",
-        role: "Executive Advisor · PwC",
-        track: "Headliners Stage · 2026 Ambassador Chapter",
-        bio: "PwC의 Executive Advisor이자 2026 AI Summit NY 공식 앰배서더입니다. 과거 Panasonic 글로벌 전략·파트너십 SVP 및 Verizon 신사업 인큐베이션 VP를 역임했습니다.",
-        topic: "대기업의 AI 기반 신사업 육성, 전략적 파트너십 및 전사 운영 모델 전환을 다룹니다.",
-        why: "외부 기술 파트너·스타트업과의 전략적 제휴 및 전사 AI 투자 포트폴리오 관점을 얻기 좋습니다."
+      {
+        id: "d1-creative-superstar",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "11:40", end: "12:05",
+        title: "Meet Your Next Superstar: Human, AI, or Synthetic?",
+        summaryKo: "생성형 AI·가상 아티스트와 인간 크리에이터의 결합을 통한 글로벌 브랜드 마케팅 및 콘텐츠 제작 혁신 사례.",
+        track: "Creative AI", venue: "Creative AI Stage (Expo)",
+        speakers: "Snow Jiang (CEO, Cheerful Music) 외",
+        passReq: "all",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNDgwMjIyNTQ=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          mgmt: { tier: "OPTIONAL", subfuncs: ["홍보"], direct: false, reason: "홍보·브랜드 관점에서 AI 기반 콘텐츠·캠페인 제작 트렌드를 가볍게 엿볼 수 있는 인접 세션입니다." }
+        }
       },
-      "sureshmi-shlapakovsky": {
-        name: "Sureshmi (Sue) Shlapakovsky",
-        role: "Head of Product Science, AI & Discovery · Audible",
-        track: "Applied AI",
-        bio: "Amazon 자회사 Audible에서 프로덕트 사이언스·AI·디스커버리를 총괄하는 리더로, 2026 AI Summit NY 공식 피처드 연사입니다.",
-        topic: "대규모 고객 접점 서비스에서 AI 개인화·탐색(Discovery) 기능을 프로덕션 수준으로 배포하고 사용자 경험을 개선한 실전 사례를 다룹니다.",
-        why: "사업지원 본부의 상담·고객경험(CX) 고도화 및 맞춤형 금융 상품 안내 워크플로 설계에 참고할 수 있습니다."
+      {
+        id: "d1-aris-tdbank",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "12:10", end: "12:35",
+        title: "Building the Foundations for Agentic AI: Innovation with Control",
+        summaryKo: "ARIS CEO와 TD Bank 임원이 함께 발표하는 '통제된 에이전틱 AI 기반 구축'. 프로세스 거버넌스 위에서 자율 에이전트를 안전하게 배포하는 방법.",
+        track: "Beyond AI at Scale", venue: "Beyond AI at Scale Stage",
+        speakers: "Guillaume Bacuvier (CEO, ARIS) · Sumee Seetharaman (TD Bank)",
+        passReq: "delegate",
+        url: "https://app.theaisummit.com/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNDk3NTg5MTY=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          it: { tier: "MUST SEE", subfuncs: ["아키텍처", "보안"], direct: true, reason: "북미 대형은행 TD Bank가 에이전틱 AI의 통제 기반(Control Foundation)을 어떻게 설계했는지 실사례로 확인합니다." },
+          biz: { tier: "RECOMMENDED", subfuncs: ["리스크관리", "심사"], direct: true, reason: "금융 업무 프로세스(심사·리스크)에 자율 에이전트를 붙일 때 필요한 통제 장치를 점검할 수 있습니다." },
+          finance: { tier: "MUST SEE", subfuncs: ["글로벌 은행", "규제·거버넌스"], direct: true, reason: "TD Bank의 실제 에이전틱 AI 거버넌스 적용 사례로 금융사 전 본부에 유용합니다." }
+        }
       },
-      "ashley-scott": {
-        name: "Ashley Scott",
-        role: "Data & AI Product Management Principal · PepsiCo",
-        track: "Applied AI",
-        bio: "글로벌 소비재 기업 PepsiCo의 데이터·AI 프로덕트 매니지먼트 프린시펄로, 2026 AI Summit NY 주요 연사입니다.",
-        topic: "현업(Business)과 기술팀 간 간극을 줄여 AI 프로덕트를 실제 업무 워크플로에 안착시키는 프로덕트 관리 방법론을 공유합니다.",
-        why: "IT와 사업지원 현업이 협업해 AI 과제를 프로덕션으로 넘기는 실행 프로세스를 참고하기 좋습니다."
+      {
+        id: "d1-future-banking",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "13:35", end: "14:15",
+        title: "The Future of Banking Products in an AI World",
+        summaryKo: "PayPal, LPL Financial, American Banker가 참여하는 금융 패널. AI 시대의 뱅킹·금융 상품 구조 변화, 고객 어드바이저 경험 및 레거시 플랫폼 통합 논의.",
+        track: "Finance Stage", venue: "Finance Stage",
+        speakers: "Mitesh Shah (PayPal) · Rishi Bhatnagar (Chief Architect, LPL Financial) · Penny Crosman (American Banker)",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNTAxMjIwNTU=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          biz: { tier: "MUST SEE", subfuncs: ["상담", "심사"], direct: true, reason: "PayPal과 LPL Financial이 AI 기반 금융 상품·고객 상담(Advisor Experience)을 어떻게 재설계하고 있는지 직접 비교할 수 있습니다." },
+          finance: { tier: "MUST SEE", subfuncs: ["글로벌 은행", "금융 AI 전략"], direct: true, reason: "1일차 Finance Stage의 간판 패널로, 금융 상품·채널 전략의 향후 3년 방향을 압축적으로 확인합니다." },
+          it: { tier: "RECOMMENDED", subfuncs: ["아키텍처"], direct: true, reason: "LPL Financial Chief Architect가 고규제 금융 플랫폼의 API·데이터 계보·클라우드 통합 관점을 공유합니다." }
+        }
       },
-      "arsh-arora": {
-        name: "Arsh Arora",
-        role: "Lead, AI & Cyber IR Operations · McKesson",
-        track: "AI Cybersecurity",
-        bio: "사이버보안 박사(Ph.D.)로 위협 인텔리전스·침해대응(IR)·디지털 포렌식 분야 10년+ 경력을 보유했습니다. FBI 합동 수사를 이끌었으며 Visa, Neustar를 거쳐 현재 McKesson에서 AI 및 사이버 IR 운영을 총괄합니다.",
-        topic: "금융·헬스케어 등 고규제 산업에서의 AI 기반 사이버 방어, 자율 에이전트 보안 위협 대응 및 침해사고 복원력(Cyber Resilience)을 다룹니다.",
-        why: "전 Visa 보안 경력까지 갖춘 만큼 금융권 IT 본부의 AI 보안·침해대응 체계 점검에 실무 가치가 높습니다."
+      {
+        id: "d1-adversary-ai",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "13:35", end: "14:15",
+        title: "The Adversary Has AI Too: Defending Against Machine-Speed Threats",
+        summaryKo: "공격자가 AI를 활용해 머신 스피드로 감행하는 사이버 위협 양상과 이에 맞서는 차세대 AI 방어 전략 집중 토론.",
+        track: "AI Cybersecurity", venue: "AI Cybersecurity Stage",
+        speakers: "AI Cybersecurity 패널 (공식 아젠다 참조)",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/planning/UGxhbm5pbmdfNDU2NjYzNA==",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          it: { tier: "MUST SEE", subfuncs: ["보안"], direct: true, reason: "금융권 타깃 AI 피싱·자동화 침해 공격에 대응하기 위한 최신 AI 보안 방어 체계를 점검할 수 있습니다." }
+        }
       },
-      "pamela-gupta": {
-        name: "Pamela Gupta",
-        role: "Founder & CEO · Trusted AI",
-        track: "AI Cybersecurity · Beyond AI at Scale",
-        bio: "AI 거버넌스 전문 자문사 Trusted AI의 창립자이자 CEO입니다. NIST AI RMF보다 4년 앞선 2019년 AI TIPS 프레임워크를 개발했고, 2025년 ISACA 최고 영예인 Joseph J. Wasserman 상을 수상했습니다(CISSP·CISM·CSSLP 보유).",
-        topic: "NIST AI RMF·EU AI Act 등 글로벌 규제 대응, 선언적 정책을 넘어 실제 작동하는 역할별 AI 거버넌스 통제(Operational Controls) 및 AI 실패·소송 사례 교훈을 다룹니다.",
-        why: "경영지원(법무·대관)과 IT 보안이 함께 구축해야 할 '실행형 AI 거버넌스·내부통제 프레임워크'에 직결됩니다."
+      {
+        id: "d1-td-layer6",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "14:25", end: "14:50",
+        title: "Generative AI for Every Enterprise",
+        summaryKo: "TD Bank의 AI 전담 조직 Layer 6 AI 리드 사이언티스트가 발표하는 '실험을 넘어 측정 가능한 성과를 내는 엔터프라이즈 생성형 AI 확장' 실전 사례.",
+        track: "Impact Arena", venue: "Impact Arena (Expo)",
+        speakers: "Himanshu Rai (Lead AI Scientist, US Banking Layer 6 · TD Bank)",
+        passReq: "all",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/planning/UGxhbm5pbmdfNDU2NjcyMw==",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          finance: { tier: "MUST SEE", subfuncs: ["글로벌 은행", "ROI·성과측정"], direct: true, reason: "Expo 패스 포함 전원 입장 가능한 무대에서 TD Bank Layer 6 AI의 실제 은행 적용 성과와 생산성 향상을 들을 수 있습니다." },
+          biz: { tier: "RECOMMENDED", subfuncs: ["심사", "리스크관리"], direct: true, reason: "미국 리테일/기업 뱅킹 현업에 생성형 AI를 정착시킨 실제 사례로 사업지원 업무 적용 아이디어가 풍부합니다." }
+        }
       },
-      "jennifer-yang": {
-        name: "Jennifer Yang",
-        role: "Global Head of Data Governance & Global Privacy Officer (HR/EX) · Global Bank",
-        track: "Beyond AI at Scale · Data Excellence",
-        bio: "글로벌 대형은행(Global Bank)에서 HR·직원경험(EX), 사이버보안, 기술 리스크 통제 부문의 데이터 거버넌스와 글로벌 프라이버시를 총괄(CDO Delegate)하는 임원입니다.",
-        topic: "금융기관 내 HR·직원 데이터 활용 시 프라이버시 보호, 임직원 AI 도구 도입 과정의 기술 리스크 통제 및 데이터 거버넌스를 다룹니다.",
-        why: "경영지원(HR·기업문화·법무) 본부장님에게 금융권 HR/EX 데이터 거버넌스와 프라이버시 기준을 제공하는 1순위 연사입니다."
+      {
+        id: "d1-nice-pilot",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "14:50", end: "15:15",
+        title: "The Million-Dollar Pilot Trap: Why Most AI Agents Never Scale",
+        summaryKo: "글로벌 컨택센터·CX 솔루션 기업 NiCE의 AI 총괄이 밝히는 '수백만 달러 들인 AI 에이전트 파일럿이 확장에 실패하는 이유와 돌파구'.",
+        track: "Applied AI", venue: "Applied AI Stage",
+        speakers: "Peter Panagopoulos (Senior Director of AI, NiCE)",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNTAxNTM4NTk=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          biz: { tier: "MUST SEE", subfuncs: ["상담", "채권회수"], direct: true, reason: "금융권 컨택센터(상담) 및 대고객 아웃바운드(채권회수 인접) 에이전트 AI가 PoC에서 멈추지 않고 실무 확장되는 핵심 조건을 다룹니다." },
+          it: { tier: "RECOMMENDED", subfuncs: ["아키텍처"], direct: true, reason: "에이전틱 AI 파일럿의 운영 확장(Scaling) 실패 원인을 기술·거버넌스 측면에서 짚어줍니다." }
+        }
       },
-      "anusha-dandapani": {
-        name: "Anusha Dandapani",
-        role: "Chief, AI Hub (Chief Data & AI) · UNICC",
-        track: "Beyond AI at Scale · VisionAIres VIP",
-        bio: "유엔 국제컴퓨팅센터(UNICC)의 AI Hub 총괄(Chief Data & AI)로, 공공·국제기구 차원의 대규모 데이터·AI 혁신을 이끌고 있습니다.",
-        topic: "투명성·윤리·책임성을 갖춘 책임 있는 AI(Responsible AI) 프레임워크 구축과 다기관 거버넌스 모범 사례를 다룹니다.",
-        why: "금융사 대관·법무·ESG 관점에서 공신력 있는 책임 AI 기준선을 참고할 수 있습니다."
+      {
+        id: "d1-collibra-gov",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "14:50", end: "15:15",
+        title: "Small Team, Big Program: Using AI to govern at scale",
+        summaryKo: "소규모 데이터·AI 거버넌스 전담 조직이 AI 자동화를 활용해 전사 규모의 거버넌스 프로그램을 운영하는 실무 전략.",
+        track: "Beyond AI at Scale", venue: "Beyond AI at Scale Stage",
+        speakers: "Anna Spitznagel (Collibra)",
+        passReq: "delegate",
+        url: "https://app.theaisummit.com/event/the-ai-summit-new-york-2026/exhibitor/RXhoaWJpdG9yXzI1ODI3NDQ=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          mgmt: { tier: "RECOMMENDED", subfuncs: ["법무", "HR"], direct: true, reason: "제한된 인력으로 전사 AI 거버넌스·내부통제를 운영해야 하는 경영지원·법무 조직에 실용적입니다." },
+          it: { tier: "RECOMMENDED", subfuncs: ["데이터"], direct: true, reason: "데이터 카탈로그·거버넌스 자동화 운영 모델을 빠르게 파악할 수 있습니다." }
+        }
       },
-      "jennie-magiera": {
-        name: "Jennie Magiera",
-        role: "Global Head of Education Impact · Google",
-        track: "Beyond AI at Scale · Augmented Intelligence",
-        bio: "Google의 Global Head of Education Impact로, 2026 AI Summit NY 공식 키노트·피처드 연사로 참여합니다.",
-        topic: "AI 확산에 따른 전사 구성원 AI 리터러시 교육, 직무 역량 재교육(Upskilling) 및 인간 고유의 사고력·협업 역량 강화를 다룹니다.",
-        why: "경영지원(HR·기업문화) 관점에서 전 임직원 대상 AI 교육·변화관리 프로그램 설계에 인사이트를 줍니다."
+      {
+        id: "d1-ai-customer",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "15:15", end: "15:40",
+        title: "AI Meets the Customer",
+        summaryKo: "보이스 AI, 디지털 휴먼, 개인화 AI 어시스턴트 등 차세대 고객 응대 및 상담 경험(CX) 실전 적용 사례.",
+        track: "Impact Arena", venue: "Impact Arena (Expo)",
+        speakers: "Jason Rice (Sr. Director CX Technology, The Home Depot)",
+        passReq: "all",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/planning/UGxhbm5pbmdfNDU2OTc4Mw==",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          biz: { tier: "MUST SEE", subfuncs: ["상담", "채권회수"], direct: true, reason: "보이스 AI와 디지털 어시스턴트를 활용한 대고객 상담·안내 자동화(채권 안내·상담 인접 포함)의 실제 CX 사례를 확인합니다." }
+        }
       },
-      "wayne-filin-matthews": {
-        name: "Wayne Filin-Matthews",
-        role: "SVP, Enterprise Architecture & AI · The Walt Disney Company",
-        track: "Data Excellence · 2026 Ambassador Chapter",
-        bio: "월트디즈니컴퍼니의 엔터프라이즈 아키텍처 및 AI 부문 수석부사장(SVP)이자 2026 AI Summit NY 공식 앰배서더입니다.",
-        topic: "AI에 대한 기대(Ambition)와 실제 프로덕션 배포 사이의 간극을 메우는 엔터프라이즈 아키텍처, 프라이빗/소버린 AI 환경 및 AI 컴퓨팅·인프라 경제성(P&L 관점)을 다룹니다.",
-        why: "IT 본부장님이 대규모 조직의 AI 아키텍처 표준과 인프라 비용 효율화를 설계하는 데 핵심 시사점을 줍니다."
+      {
+        id: "d1-nvidia-measure",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "15:20", end: "16:00",
+        title: "Measuring AI Success: From Spend to Business Impact",
+        summaryKo: "NVIDIA·Northwell Health·CUNY 패널. AI 지출(Spend)을 실질적 비즈니스 임팩트로 연결해 측정하는 KPI와 검증 방법론.",
+        track: "Applied AI", venue: "Applied AI Stage",
+        speakers: "Dan Schneider (NVIDIA) · Theodoros Zanos (Northwell Health) · Arthur O'Connor (CUNY) · Akshay Deshpande (QyrusAI)",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNDg0OTA4NTI=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          finance: { tier: "RECOMMENDED", subfuncs: ["ROI·성과측정"], direct: true, reason: "고규제 산업(의료)과 인프라 기업(NVIDIA)이 AI 투자 대비 성과를 어떤 지표로 입증하는지 구체적으로 다룹니다." },
+          it: { tier: "RECOMMENDED", subfuncs: ["AI 인프라"], direct: false, reason: "GPU·인프라 투자 지출을 경영진에게 비즈니스 성과로 설명하는 KPI 설계에 도움이 됩니다." }
+        }
       },
-      "ryan-hefner": {
-        name: "Ryan Hefner",
-        role: "Chief Architect · Vanguard",
-        track: "Data Excellence · Finance · 2026 Ambassador Chapter",
-        bio: "세계 최대급 자산운용사 Vanguard의 Chief Architect이자 2026 AI Summit NY 공식 앰배서더입니다.",
-        topic: "고규제·초대형 금융기관에서 AI-Ready 데이터 아키텍처와 엔터프라이즈 시스템 현대화를 병행하는 아키텍처 원칙을 다룹니다.",
-        why: "글로벌 금융사의 Chief Architect가 설계하는 AI 아키텍처와 데이터 거버넌스를 직접 들을 수 있는 핵심 연사입니다."
+      {
+        id: "d1-vip-trust",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "15:20", end: "16:00",
+        title: "Can You Trust Your AI? Keeping Pace Without Losing Control",
+        summaryKo: "EY 글로벌 어슈어런스 AI 리더·미국 입법/정책 리더, BSA 정책 총괄, NVIDIA가 참여하는 VIP 전용 AI 신뢰·입법·내부통제 세션.",
+        track: "VisionAIres VIP Program", venue: "VisionAIres VIP Lounge",
+        speakers: "Richard Jackson (EY) · John Hallmark (EY US Policy) · Aaron Cooper (BSA) · Anjaney Shrivastava (NVIDIA)",
+        passReq: "vip",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/planning/UGxhbm5pbmdfNDc0MDc0Ng==",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          mgmt: { tier: "MUST SEE", subfuncs: ["대관", "법무"], direct: true, reason: "미국 입법·정책(EY·BSA)과 글로벌 감사/어슈어런스 리더가 직접 AI 규제와 통제를 논하는 대관·법무 최상위 세션(VIP 패스 전용)." },
+          finance: { tier: "RECOMMENDED", subfuncs: ["규제·거버넌스"], direct: true, reason: "VIP 패스 보유 시 글로벌 정책·감사 관점의 AI 신뢰 기준을 비공개 세션에서 확인할 수 있습니다." }
+        }
       },
-      "nicole-brown": {
-        name: "Nicole Brown",
-        role: "VP of AI Engineering (Enterprise AI & Collaboration Tech) · The Walt Disney Company",
-        track: "Augmented Intelligence · Applied AI",
-        bio: "월트디즈니컴퍼니에서 엔터프라이즈 AI 엔지니어링 및 협업 테크놀로지를 총괄하는 VP로, 2026 AI Summit NY 공식 피처드 연사입니다.",
-        topic: "임직원 협업 환경에 AI 엔지니어링을 접목해 생산성과 인간-AI 협업 품질을 끌어올리는 실전 사례를 다룹니다.",
-        why: "IT 인프라와 경영지원(기업문화·업무환경)이 맞닿는 사내 AI 협업 도구 도입 전략을 참고하기 좋습니다."
+      {
+        id: "d1-dell-nvidia",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "16:05", end: "16:30",
+        title: "Executive Presentation by Dell & NVIDIA",
+        summaryKo: "Dell Technologies와 NVIDIA의 엔터프라이즈 AI 인프라·온프레미스 워크스테이션 및 프라이빗 AI 팩토리 전략 기조 발표.",
+        track: "Headliners Stage", venue: "Hall D (Headliners Theatre)",
+        speakers: "Logan Lawler (Dell Pro Precision AI Solutions, Dell Technologies)",
+        passReq: "all",
+        url: "https://app.theaisummit.com/event/the-ai-summit-new-york-2026/exhibitor/RXhoaWJpdG9yXzI1ODI3Mzk=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          it: { tier: "MUST SEE", subfuncs: ["AI 인프라"], direct: true, reason: "망분리·보안 요건이 높은 금융권에서 온프레미스/프라이빗 AI 하드웨어 인프라를 구성하는 최신 로드맵을 확인합니다." },
+          mgmt: { tier: "OPTIONAL", subfuncs: ["Infra"], direct: false, reason: "전사 업무용 AI 디바이스·인프라 투자 방향을 가늠하는 데 참고가 됩니다." }
+        }
       },
-      "pooja-chandiramani": {
-        name: "Pooja Chandiramani",
-        role: "SVP, Global Media Strategy, Brand Analytics & Marketing Ops · Coach",
-        track: "Creative AI · 2026 Ambassador Chapter",
-        bio: "글로벌 럭셔리 브랜드 Coach의 글로벌 미디어 전략·브랜드 애널리틱스·마케팅 운영 총괄 SVP(2026년 7월 승진)이자 2026 AI Summit NY 공식 앰배서더입니다.",
-        topic: "데이터·AI 기반 브랜드 트랜스포메이션, 마케팅 운영 자동화 및 글로벌 미디어 전략 고도화 사례를 공유합니다.",
-        why: "경영지원(홍보·브랜드) 관점에서 AI를 활용한 브랜드 일관성 유지와 대외 커뮤니케이션 효율화 사례로 유용합니다."
+      {
+        id: "d1-being-human",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "17:05", end: "17:30",
+        title: "The Last Competitive Advantage: Being Human",
+        summaryKo: "United Airlines 엔터프라이즈 AI UX 리더가 발표하는 'AI 자동화 시대, 인간 중심 설계와 조직 구성원의 고유 경쟁력'.",
+        track: "Augmented Intelligence", venue: "Augmented Intelligence Stage",
+        speakers: "Sanath Sajan (UX Lead, Enterprise AI · United Airlines)",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNDk4MjkyNTM=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          mgmt: { tier: "RECOMMENDED", subfuncs: ["기업문화", "HR"], direct: true, reason: "내부 운영 AI 도입 과정에서 직원 경험(EX)과 인간 중심 기업문화를 지키는 실전 사례입니다." }
+        }
       },
-      "jeff-matisoff": {
-        name: "Jeff Matisoff",
-        role: "CEO North America · The Brandtech Group",
-        track: "Creative AI",
-        bio: "글로벌 생성형 AI 마케팅 테크 그룹 The Brandtech Group의 북미 CEO로, 2026 AI Summit NY 공식 피처드 연사입니다.",
-        topic: "글로벌 대기업의 생성형 AI 콘텐츠 제작 파이프라인, 브랜드 세이프티 및 크리에이티브 ROI 사례를 다룹니다.",
-        why: "대외 홍보·마케팅 콘텐츠 제작에 생성형 AI를 안전하게 도입하는 가이드라인을 참고할 수 있습니다."
+      {
+        id: "d1-roi-reality",
+        day: "day1", dateLabel: "2026-12-09 (수)", start: "17:05", end: "17:30",
+        title: "AI ROI Reality Check: Turning AI Investment into Business Impact",
+        summaryKo: "Medical Knowledge Group CAIO와 Forvia AI 전략 VP가 공유하는 '과장된 AI 기대를 걷어내고 실제 비즈니스 성과를 만든 ROI 현실 점검'.",
+        track: "Beyond AI at Scale", venue: "Beyond AI at Scale Stage",
+        speakers: "Christie Mealo (CTO & CAIO, Medical Knowledge Group) · Iain Levy (VP Strategy & AI, Forvia) · Vincent Perez",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNDgwMjIyNTU=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          finance: { tier: "RECOMMENDED", subfuncs: ["ROI·성과측정"], direct: true, reason: "1일차 마무리 시점에 AI 투자 성과 평가 기준을 냉정하게 정리하기 좋은 패널입니다." }
+        }
       },
-      "maryam-ashoori": {
-        name: "Dr. Maryam Ashoori",
-        role: "VP of Product & Engineering, watsonx.governance · IBM",
-        track: "Beyond AI at Scale · Impact Arena · 2026 Ambassador Chapter",
-        sessionTitle: "Build, Orchestrate, and Govern Agentic AI at Scale",
-        sessionTime: "Thu, Dec 10, 2026 · 10:50 AM – 11:15 AM (Beyond AI at Scale)",
-        bio: "IBM Software에서 watsonx.governance 및 GRC(거버넌스·리스크·컴플라이언스) 제품·엔지니어링을 총괄하는 VP이자 2026 '100 Women in AI' 선정 리더입니다. 전 Lyft 엔지니어링 총괄, IBM Research 출신으로 AI 특허 30건+을 보유했습니다.",
-        topic: "에이전틱 AI를 엔터프라이즈 규모로 구축·오케스트레이션하면서 동시에 리스크·규제·거버넌스(GRC)를 자동 통제하는 실전 아키텍처를 발표합니다.",
-        why: "2026 확정 시간까지 공개된 핵심 세션으로, IT·사업지원(리스크)·경영지원(법무) 세 본부 모두에게 교차 가치가 높습니다."
-      },
-      "christie-mealo": {
-        name: "Christie Mealo",
-        role: "CTO & Chief AI Officer · Medical Knowledge Group",
-        track: "Impact Arena",
-        bio: "규제 강도가 높은 헬스케어·제약 분야 기업 Medical Knowledge Group의 CTO 겸 Chief AI Officer(CAIO)입니다.",
-        topic: "고규제 산업에서 AI 도입의 실질적 ROI를 입증하고 현업 프로세스에 안착시킨 케이스 스터디를 공유합니다.",
-        why: "금융과 마찬가지로 규제가 엄격한 산업에서 AI 성과를 어떻게 수치화했는지 참고할 수 있습니다."
-      },
-      "logan-lawler": {
-        name: "Logan Lawler",
-        role: "Dell Pro Precision AI Solutions · Dell Technologies",
-        track: "Next Generation",
-        bio: "Dell Technologies의 Pro Precision AI 솔루션 리더로, 2026 AI Summit NY 공식 피처드 연사입니다(Dell & NVIDIA 2026 공식 스폰서).",
-        topic: "온프레미스·로컬 워크스테이션 및 프라이빗 AI 컴퓨팅 인프라 구축 전략과 성능·비용 최적화 방안을 다룹니다.",
-        why: "망분리·보안 규제가 있는 금융권 IT 본부의 온프레미스/프라이빗 AI 인프라 검토에 직결됩니다."
-      },
-      "eric-petajan": {
-        name: "Eric Petajan",
-        role: "Principal Member of Technical Staff · AT&T",
-        track: "Next Generation",
-        bio: "AT&T의 수석 기술 연구원(Principal Member of Technical Staff)으로 대규모 통신·엔터프라이즈 AI 기술 개발을 이끌고 있습니다.",
-        topic: "차세대 멀티모달·프런티어 AI 기술의 대규모 엔터프라이즈 적용과 기술적 한계 돌파 사례를 다룹니다.",
-        why: "중장기 IT 기술 로드맵과 차세대 AI 인프라 방향성을 가늠하기 좋습니다."
-      }
-    };
 
-    const SUMMIT_TIMETABLE = {
-      day0: {
-        title: "DEC 08 (TUE) · PRE-CONFERENCE DAY 0",
-        note: "10:00 JFK 도착 → 호텔 체크인 후 선택적 사전 프로그램 (초대/별도 등록 세션 위주)",
-        slots: [
-          {
-            time: "10:00 – 11:20",
-            title: "AI Leadership Accelerator (사전 프로그램)",
-            loc: "Javits Center",
-            roles: ["finplus", "mgmt"],
-            detail: "비즈니스 리더 대상 사전 리더십 세션 (당일 JFK 10:00 도착 일정상 실질 참석은 어려우며 오후 포럼·사전 답사 권장)"
-          },
-          {
-            time: "14:00 – 14:15",
-            title: "AI in Practice Training (General Assembly)",
-            loc: "Javits Center",
-            roles: ["it", "mgmt", "biz", "finplus"],
-            detail: "Sofiat Abdulrazaaq 진행 · 'Data, Human Oversight, and Technical Readiness' 오프닝"
-          },
-          {
-            time: "14:00 – 17:30",
-            title: "The Executive AI Security Forum: CAIO × CISO (Invite Only)",
-            loc: "Javits Center · C-Level 50~60인 비공개(Chatham House Rule)",
-            roles: ["it", "mgmt", "finplus"],
-            detail: "14:10 패널 'Alignment or Collision? Who Owns AI Risk?' · 15:10 Cyera & F5 라운드테이블 · 16:25 파이어사이드 챗 'Architecture of Trust' (금융사 보안·법무·리스크 거버넌스 핵심 의제)"
-          },
-          {
-            time: "16:00 – 17:00",
-            title: "출장단 Javits Center 동선 사전 답사 (권장)",
-            loc: "429 11th Ave · Hall 1A / 1C 입구 확인",
-            roles: ["all", "mgmt", "it", "biz", "finplus"],
-            detail: "Arlo Midtown에서 도보 10~12분 이동해 Hall 1A(VIP)/1C(Delegate) 입구 및 38th St 하차 지점 사전 확인"
-          }
-        ]
+      // === DEC 10 (DAY 02) ===
+      {
+        id: "d2-human-judgement",
+        day: "day2", dateLabel: "2026-12-10 (목)", start: "10:20", end: "10:45",
+        title: "The Future of Human Judgement in Financial Services",
+        summaryKo: "American Express와 전 Citi 임원이 발표하는 '금융 서비스에서 인간 판단력의 미래'. 자동화 시대 심사·리스크·고객 의사결정에서 인간의 역할 재정의.",
+        track: "Finance Stage", venue: "Finance Stage",
+        speakers: "Berta Rodriguez-Hervas (American Express) · Ujjwal Sinha (ex-Citi, Reuters)",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNTAzMzMzMjA=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          biz: { tier: "MUST SEE", subfuncs: ["심사", "리스크관리", "채권회수"], direct: true, reason: "American Express의 시각에서 신용 심사·리스크 승인·예외 판단(채권 조정 인접) 중 어디까지 AI에 맡기고 어디에 인간 판단(Human-in-the-loop)을 둘지 정면으로 다룹니다." },
+          finance: { tier: "MUST SEE", subfuncs: ["글로벌 은행", "금융 AI 전략"], direct: true, reason: "카드·금융사(Amex)의 AI 의사결정 철학을 직접 들을 수 있는 2일차 핵심 세션입니다." },
+          mgmt: { tier: "RECOMMENDED", subfuncs: ["HR", "기업문화"], direct: false, reason: "금융 전문 인력의 직무 재정의 및 평가 기준 변화에 대한 시사점을 제공합니다." }
+        }
       },
-      day1: {
-        title: "DEC 09 (WED) · AI SUMMIT DAY 01",
-        note: "공식 운영 08:00 등록 ~ 18:00 전시장 폐장 (리셉션 포함 패스 19:00 / 메인 푸터 18:30)",
-        slots: [
-          {
-            time: "08:00 – 08:45",
-            title: "등록 · 배지 수령 & 키노트 입장",
-            loc: "Hall 1A (VIP) / Hall 1C·1D (Delegate) → Hall D",
-            roles: ["all", "mgmt", "it", "biz", "finplus"],
-            detail: "공식 앱 QR코드 제시 후 배지 수령. Hall D 키노트 좌석 08:00부터 입장 가능"
-          },
-          {
-            time: "08:45 – 09:30",
-            title: "Opening Remarks & Headliners Keynote",
-            loc: "Headliners Stage (Hall D)",
-            roles: ["all", "mgmt", "it", "biz", "finplus"],
-            detail: "세 본부장님 전원 함께 참관 권장 · 글로벌 C-Suite 기조연설 (AI의 전사 운영체제 전환, 조직 재설계 및 ROI)"
-          },
-          {
-            time: "09:30 – 12:30",
-            title: "전시장 오픈 & 오전 본부별 핵심 트랙 분산 참관",
-            loc: "Expo Halls A·B·C & 12개 공식 스테이지",
-            roles: ["all", "mgmt", "it", "biz", "finplus"],
-            detail: "전시장 09:30 개장 · 담당 펑션 1순위 트랙 집중 참관",
-            byRole: {
-              mgmt: "Beyond AI at Scale (인력·운영모델·거버넌스) · Augmented Intelligence (인간 역량·HR 재설계)",
-              it: "AI Cybersecurity (에이전트 보안·방어) · Data Excellence (AI-Ready 데이터 아키텍처)",
-              biz: "Finance Stage (금융 AI 리스크·심사·운영 효율) · Applied AI (프로덕션 워크플로)",
-              finplus: "Finance Stage (글로벌 대형은행의 디지털 무결성·AI 리스크 기준선) · VisionAIres VIP (VIP 패스 시 C-Suite 대담)"
-            }
-          },
-          {
-            time: "12:30 – 14:00",
-            title: "점심 식사 & Expo Floor 네트워킹 / AI Demo Tours",
-            loc: "Expo Floor · The Networking Café / 인근 식당",
-            roles: ["all", "mgmt", "it", "biz", "finplus"],
-            detail: "130+ 솔루션 부스(IBM, Glean, Dell & NVIDIA, HPE & NVIDIA, EY 등) 데모 투어 및 점심"
-          },
-          {
-            time: "14:00 – 17:30",
-            title: "오후 심화 트랙 & Finance 실전 ROI·스타트업 탐색",
-            loc: "각 분과 스테이지 · Impact Arena · Start-up & Investor",
-            roles: ["all", "mgmt", "it", "biz", "finplus"],
-            detail: "실제 도입 성과(Impact Arena) 및 직무별 심화 세션 참관",
-            byRole: {
-              mgmt: "Creative AI (브랜드·홍보·콘텐츠 혁신) · Impact Arena (전사 거버넌스·도입 사례)",
-              it: "Applied AI (레거시 통합·에이전틱 AI) · Next Generation (인프라·하드웨어 기술 돌파)",
-              biz: "Impact Arena (자동화·ROI 검증) · Augmented Intelligence (상담·심사 인간-AI 협업)",
-              finplus: "Impact Arena (경영진 보고에 바로 쓸 정량 ROI 사례) · Start-up & Investor (핀테크·레그테크 버티컬 AI 스카우팅)"
-            }
-          },
-          {
-            time: "18:00 – 19:00",
-            title: "Day 1 전시장 폐장 & 공식 네트워킹 리셉션",
-            loc: "Expo Floor (18:00 폐장 / 리셉션 패스 19:00)",
-            roles: ["all", "mgmt", "it", "biz", "finplus"],
-            detail: "행사 종료 후 도보 복귀 및 19:00 팀 랩업 디너(Altair Bar Room 또는 인근 식당)에서 본부별 인사이트 교차 공유"
-          }
-        ]
+      {
+        id: "d2-marsh-learn",
+        day: "day2", dateLabel: "2026-12-10 (목)", start: "10:20", end: "10:45",
+        title: "The AI-Native Enterprise Learns Faster",
+        summaryKo: "글로벌 리스크 자문사 Marsh Risk 리더가 발표하는 AI-Native 기업의 조직 학습 속도와 역량 내재화 전략.",
+        track: "Augmented Intelligence", venue: "Augmented Intelligence Stage",
+        speakers: "Queena Cheung (Marsh Risk)",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNDg5NTU1MTM=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          mgmt: { tier: "MUST SEE", subfuncs: ["HR", "기업문화"], direct: true, reason: "리스크·금융 인접 글로벌 기업(Marsh)이 조직 전체의 AI 학습 속도를 어떻게 끌어올렸는지 HR·문화 관점에서 직접 참고할 수 있습니다." }
+        }
       },
-      day2: {
-        title: "DEC 10 (THU) · AI SUMMIT DAY 02",
-        note: "공식 운영 08:00 등록 ~ 16:30 전시장 폐장 (일부 안내 페이지 17:00 표기, 앱 기준 최종 확인)",
-        slots: [
-          {
-            time: "08:00 – 08:45",
-            title: "Day 2 입장 & 모닝 커피",
-            loc: "Hall D (08:00 좌석 오픈)",
-            roles: ["all", "mgmt", "it", "biz", "finplus"],
-            detail: "Day 1에 수령한 배지 지참 시 빠른 입장 · 호텔 앞 Bluestone Lane(07:00 오픈) 테이크아웃 추천"
-          },
-          {
-            time: "08:45 – 09:30",
-            title: "Day 2 Headliners Keynote",
-            loc: "Headliners Stage (Hall D)",
-            roles: ["all", "mgmt", "it", "biz", "finplus"],
-            detail: "2일차 기조연설 · 차세대 엔터프라이즈 AI 전환 및 산업별 리더 대담"
-          },
-          {
-            time: "09:30 – 12:30",
-            title: "오전 교차 참관 (10:50 IBM watsonx.governance 확정 세션 포함)",
-            loc: "12개 공식 스테이지 & The AI Trail",
-            roles: ["all", "mgmt", "it", "biz", "finplus"],
-            detail: "10:50–11:15 Beyond AI at Scale: Dr. Maryam Ashoori(IBM) 'Build, Orchestrate, and Govern Agentic AI at Scale' 등 교차 청취 권장",
-            byRole: {
-              mgmt: "Beyond AI at Scale (10:50 IBM 에이전틱 AI 거버넌스 · AI 리터러시·변화관리)",
-              it: "Data Excellence (실시간 데이터 활성화·관측성) · 10:50 Beyond AI at Scale (IBM GRC 아키텍처)",
-              biz: "Finance Stage (디지털 무결성·책임 있는 AI) · Applied AI (상담·채권 워크플로 자동화)",
-              finplus: "Augmented Intelligence (AI 시대 금융 전문가의 판단력·고객 신뢰) · The AI Trail & Partner-led Meetups"
-            }
-          },
-          {
-            time: "12:30 – 16:30",
-            title: "오후 마무리 세션 · 미확인 부스 재방문 & 16:30 폐장",
-            loc: "Expo Halls A·B·C & 스테이지",
-            roles: ["all", "mgmt", "it", "biz", "finplus"],
-            detail: "16:30 전시장 공식 폐장 · 종료 후 도보 10분 거리 Insight Place(Hudson Yards 또는 Morgan Library) 방문 및 송별 랩업"
-          }
-        ]
+      {
+        id: "d2-gcloud-os",
+        day: "day2", dateLabel: "2026-12-10 (목)", start: "10:40", end: "11:05",
+        title: "Navigating the Agentic Era: Turning Autonomous AI into Your Enterprise Operating System",
+        summaryKo: "Google Cloud 경영진 기조 발표. 자율 AI 에이전트를 개별 도구가 아닌 전사 운영체제(Enterprise OS)로 통합하는 전략.",
+        track: "Headliners Stage", venue: "Hall D (Headliners Theatre)",
+        speakers: "Google Cloud Executive",
+        passReq: "all",
+        url: "https://app.theaisummit.com/event/the-ai-summit-new-york-2026/exhibitor/RXhoaWJpdG9yXzI1ODI3NDE=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          it: { tier: "RECOMMENDED", subfuncs: ["아키텍처", "AI 인프라"], direct: true, reason: "전사 에이전틱 AI 운영체제 아키텍처의 큰 그림을 25분 만에 조망할 수 있습니다." }
+        }
+      },
+      {
+        id: "d2-ibm-govern",
+        day: "day2", dateLabel: "2026-12-10 (목)", start: "10:50", end: "11:15",
+        title: "Build, Orchestrate, and Govern Agentic AI at Scale",
+        summaryKo: "IBM watsonx.governance 총괄 Dr. Maryam Ashoori가 발표하는 '대규모 에이전틱 AI 구축·오케스트레이션 및 GRC(거버넌스·리스크·컴플라이언스) 자동 통제'.",
+        track: "Beyond AI at Scale", venue: "Beyond AI at Scale Stage",
+        speakers: "Dr. Maryam Ashoori (VP watsonx.governance, IBM) · Igor Tumasov · Thiru Venkatachalam",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNTAwNzA4NzM=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          it: { tier: "MUST SEE", subfuncs: ["아키텍처", "보안", "데이터"], direct: true, reason: "멀티 에이전트 오케스트레이션과 동시에 GRC(거버넌스·리스크·컴플라이언스)를 플랫폼 레벨에서 강제하는 실전 아키텍처를 다룹니다." },
+          mgmt: { tier: "MUST SEE", subfuncs: ["법무", "대관"], direct: true, reason: "IBM GRC 포트폴리오 총괄이 규제 준수와 AI 거버넌스를 시스템으로 자동화하는 방안을 제시합니다." },
+          biz: { tier: "RECOMMENDED", subfuncs: ["리스크관리"], direct: true, reason: "에이전트 오작동·규제 위반 리스크를 사전 통제하는 거버넌스 구조를 확인할 수 있습니다." }
+        }
+      },
+      {
+        id: "d2-glean-token",
+        day: "day2", dateLabel: "2026-12-10 (목)", start: "12:10", end: "12:35",
+        title: "Maximize AI ROI and Drive More Value Per Token",
+        summaryKo: "LLM·에이전트 운영 시 토큰당 비즈니스 가치를 극대화하고 실질적 ROI를 입증하는 전략.",
+        track: "Applied AI", venue: "Applied AI Stage",
+        speakers: "Kelly Xu (Head of Solutions & Growth, Glean)",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNTA4NTU2MDQ=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          finance: { tier: "RECOMMENDED", subfuncs: ["ROI·성과측정"], direct: true, reason: "AI 운영비(토큰 비용) 대비 업무 생산성 환산 지표를 설계하는 데 실용적입니다." },
+          it: { tier: "OPTIONAL", subfuncs: ["AI 인프라"], direct: true, reason: "LLM 토큰 비용 최적화와 사용량 관리 관점을 참고할 수 있습니다." }
+        }
+      },
+      {
+        id: "d2-blackrock-asset",
+        day: "day2", dateLabel: "2026-12-10 (목)", start: "13:35", end: "14:15",
+        title: "Measuring AI Like a Financial Asset",
+        summaryKo: "BlackRock 책임AI 총괄, 전 Scotiabank 리스크관리 MD(전 HSBC·Wells Fargo), Vanguard 리더가 'AI를 금융 자산처럼 리스크·수익률 관점으로 평가하는 법'을 토론.",
+        track: "Finance Stage", venue: "Finance Stage",
+        speakers: "Dhagash Mehta (Head of Applied & Responsible AI, BlackRock) · Clement King (ex-MD Risk, Scotiabank) · Karun Appapogu (Vanguard)",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNTAyOTk2MDU=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          biz: { tier: "MUST SEE", subfuncs: ["리스크관리", "심사"], direct: true, reason: "Scotiabank·HSBC·Wells Fargo 20년 리스크 총괄과 BlackRock·Vanguard가 'Risk Management 3.0'과 AI 자산 가치 평가를 직접 다룹니다." },
+          finance: { tier: "MUST SEE", subfuncs: ["ROI·성과측정", "글로벌 은행"], direct: true, reason: "이번 서밋에서 금융회사 임직원에게 가장 울림이 큰 '금융 자산 관점의 AI 투자·리스크 평가' 드림팀 패널입니다." }
+        }
+      },
+      {
+        id: "d2-trust-gap",
+        day: "day2", dateLabel: "2026-12-10 (목)", start: "13:35", end: "14:15",
+        title: "The Trust Gap: When AI Makes Decisions, Who Is Accountable?",
+        summaryKo: "State Street, Collibra, ARIS, Northwell Health 임원 패널. AI가 의사결정을 내렸을 때 법적·조직적 책임 소재(Accountability)를 어떻게 규정할 것인가.",
+        track: "Headliners Stage", venue: "Hall D (Headliners Theatre)",
+        speakers: "Manoj Bohra (State Street) · Kristin Myers (Northwell Health) · Guillaume Bacuvier (ARIS) · Anna Spitznagel (Collibra)",
+        passReq: "all",
+        url: "https://app.theaisummit.com/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNDk3NTg5MTY=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          mgmt: { tier: "MUST SEE", subfuncs: ["법무", "대관"], direct: true, reason: "AI 의사결정 오류 시 책임 소재(Accountability)와 내부통제 규정을 State Street 등 금융·엔터프라이즈 임원들이 직접 다룹니다." },
+          finance: { tier: "MUST SEE", subfuncs: ["규제·거버넌스"], direct: true, reason: "Expo 패스 포함 전원 입장 가능하며, 금융사 AI 책임성 원칙 수립에 핵심적입니다." }
+        }
+      },
+      {
+        id: "d2-cognitive-cost",
+        day: "day2", dateLabel: "2026-12-10 (목)", start: "13:35", end: "14:15",
+        title: "The Cognitive Cost of AI: What Every Leader Should Be Protecting",
+        summaryKo: "ADP(글로벌 HR) 및 Broadridge Financial Solutions 리더 패널. AI 의존도 증가에 따른 구성원의 인지 역량 저하를 막고 리더가 지켜야 할 핵심 역량 논의.",
+        track: "Augmented Intelligence", venue: "Augmented Intelligence Stage",
+        speakers: "Jyoti Shah (ADP) · Shailesh Karkhanis (Broadridge Financial Solutions) · Tom Hewitson · Andy Maskin",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/exhibitor/RXhoaWJpdG9yXzI2MDAzNzQ=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          mgmt: { tier: "MUST SEE", subfuncs: ["HR", "기업문화"], direct: true, reason: "글로벌 HR 기업 ADP와 금융솔루션 기업 Broadridge가 'AI 도입 후 주니어·임직원의 사고력 저하와 인재 육성 대책'을 정면으로 다룹니다." }
+        }
+      },
+      {
+        id: "d2-graph-rag",
+        day: "day2", dateLabel: "2026-12-10 (목)", start: "14:00", end: "14:50",
+        title: "Beyond Vector RAG: Grounding Enterprise AI Agents with Operational and Analytical Graphs",
+        summaryKo: "단순 벡터 RAG의 환각 한계를 넘어 운영·분석 그래프(Knowledge/Operational Graph)로 엔터프라이즈 AI 에이전트의 정확도를 높이는 기술 마스터클래스.",
+        track: "Masterclasses", venue: "Masterclass Room",
+        speakers: "Taige Eoff (Google Cloud)",
+        passReq: "delegate",
+        url: "https://app.theaisummit.com/event/the-ai-summit-new-york-2026/exhibitor/RXhoaWJpdG9yXzI1ODI3NDE=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          it: { tier: "MUST SEE", subfuncs: ["데이터", "아키텍처"], direct: true, reason: "금융권 약관·심사 규정·고객 관계 데이터에서 벡터 RAG의 정확도 한계를 돌파할 Graph 기반 그라운딩 아키텍처 심화 세션입니다." }
+        }
+      },
+      {
+        id: "d2-evidence-autonomy",
+        day: "day2", dateLabel: "2026-12-10 (목)", start: "14:50", end: "15:15",
+        title: "The Evidence of Autonomy: Can You Prove What Your AI Agent Did?",
+        summaryKo: "전 Citi·Reuters 임원이 발표하는 '자율성의 입증: 당신의 AI 에이전트가 무엇을 했는지 감사·분쟁 상황에서 증명할 수 있는가?'.",
+        track: "Finance Stage", venue: "Finance Stage",
+        speakers: "Ujjwal Sinha (Senior Product Executive · ex-Citi, Reuters)",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNTAzMzMzMjA=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          biz: { tier: "MUST SEE", subfuncs: ["채권회수", "심사", "리스크관리", "상담"], direct: false, reason: "[높은 인접 관련] 금융 감독·민원·채권 분쟁 발생 시 AI 에이전트의 판단·안내 내역을 사후 입증(Audit Trail)하는 필수 요건을 다룹니다." },
+          mgmt: { tier: "RECOMMENDED", subfuncs: ["법무"], direct: true, reason: "AI 관련 금융 분쟁·소송 대비 법무적 증빙(Evidence) 기준 수립에 직결됩니다." },
+          it: { tier: "RECOMMENDED", subfuncs: ["보안", "데이터"], direct: true, reason: "에이전트 행위 로깅·관측성(Observability)과 감사 추적 아키텍처 요건을 확인할 수 있습니다." },
+          finance: { tier: "MUST SEE", subfuncs: ["규제·거버넌스"], direct: true, reason: "금융권 AI 에이전트 실전 도입 시 가장 먼저 부딪히는 감사·설명가능성 해법을 다룹니다." }
+        }
+      },
+      {
+        id: "d2-data-foundations",
+        day: "day2", dateLabel: "2026-12-10 (목)", start: "15:00", end: "15:50",
+        title: "From Data to Decisions: Building AI-Ready Data Foundations",
+        summaryKo: "데이터 사일로를 해소하고 의사결정으로 직결되는 AI-Ready 데이터 기반을 구축하는 50분 실전 세션.",
+        track: "Data Excellence", venue: "Data Excellence Stage",
+        speakers: "Sanath Sajan (United Airlines)",
+        passReq: "delegate",
+        url: "https://attend.techevents.informaconnect.com/widget/event/the-ai-summit-new-york-2026/person/RXZlbnRQZW9wbGVfNDk4MjkyNTM=",
+        updatedAt: AGENDA_LAST_VERIFIED,
+        recs: {
+          it: { tier: "RECOMMENDED", subfuncs: ["데이터"], direct: true, reason: "2일차 마무리 세션으로 엔터프라이즈 AI-Ready 데이터 정제·거버넌스 체크리스트를 정리하기 좋습니다." }
+        }
       }
-    };
+    ];
 
+    // 11개 공식 콘퍼런스 트랙 + 별도 VIP 프로그램 (정확히 구분!)
     const SUMMIT_TRACKS = [
-      {
-        id: "finance",
-        name: "Finance Stage",
-        isNew: false,
-        pass: "DELEGATE · VIP",
-        roles: { biz: 1, finplus: 1, it: 2, mgmt: 2 },
-        summary: "금융 서비스의 생성형 AI 전환, 디지털 무결성, 책임 있는 AI 개발, 리스크 관리 및 운영 효율화 실전 사례 집중 트랙.",
-        roleFit: {
-          biz: "사업지원 1순위 — 글로벌 대형은행의 AI 리스크 관리, 심사·채권·운영 자동화 직결",
-          finplus: "Finance 필수(1순위) — 금융권 규제·디지털 무결성·책임 있는 AI의 글로벌 표준 파악",
-          mgmt: "경영지원 — 금융권 대관·법무·규제 준수(Responsible AI) 트렌드 확인",
-          it: "IT — 금융권 AI/ML·데이터 전환 아키텍처 벤치마킹"
-        },
-        speakers: [
-          { id: "christophe-rougeaux", label: "Christophe Rougeaux — Head of AI Risk Management, TD Bank" },
-          { id: "bijit-ghosh", label: "Bijit Ghosh — MD, AI/ML & Data Transformation, Wells Fargo" },
-          { id: "zach-golkhou", label: "Zach Golkhou — Director of Generative AI & Data Science, JPMorgan Chase" },
-          { id: "greg-taylor", label: "Greg Taylor — Chief Financial & Operations Officer, Robin Hood Foundation" }
-        ]
-      },
-      {
-        id: "headliners",
-        name: "Headliners Stage",
-        isNew: false,
-        pass: "ALL PASSES",
-        roles: { mgmt: 1, finplus: 1, it: 2, biz: 2 },
-        summary: "글로벌 C-Suite와 비즈니스 리더들이 AI를 전사 운영체제(OS)로 전환하는 전략, 조직 재설계, 경쟁우위 및 실질적 ROI를 논의하는 메인 키노트 무대.",
-        roleFit: {
-          mgmt: "경영지원 1순위 — 조직 재설계·기업문화 전환의 탑다운 방향성 파악",
-          finplus: "Finance 필수(1순위) — 금융업 너머 글로벌 선도기업의 AI 전사 전략 및 투자 ROI 기준선 벤치마킹",
-          it: "IT — 경영진 기대치와 기술 로드맵 정렬",
-          biz: "사업지원 — 산업 전반의 AI 도입 성숙도 벤치마킹"
-        },
-        speakers: [
-          { id: "ritika-gunnar", label: "Ritika Gunnar — Chief Performance Marketing Officer, IBM" },
-          { id: "axel-threlfall", label: "Axel Threlfall — Editor at Large, Reuters" },
-          { id: "elise-neel", label: "Elise Neel — Executive Advisor, PwC" }
-        ]
-      },
-      {
-        id: "applied-ai",
-        name: "Applied AI",
-        isNew: true,
-        pass: "DELEGATE · VIP",
-        roles: { biz: 1, it: 1, finplus: 2 },
-        summary: "PoC/프로토타입을 넘어 실제 프로덕션 워크플로에 생성형·에이전틱 AI를 배포하는 방법론. 레거시 환경 통합, 거버넌스, 리스크, 신뢰성 집중.",
-        roleFit: {
-          biz: "사업지원 1순위 — 상담(CS)·심사·채권회수 현업 워크플로에 에이전틱 AI 실전 적용",
-          it: "IT 1순위 — 레거시 시스템과 에이전틱 AI 통합 및 운영 신뢰성 검증",
-          finplus: "Finance — PoC 단계에 머물지 않고 실무 정착에 성공한 기업들의 거버넌스 노하우"
-        },
-        speakers: [
-          { id: "sureshmi-shlapakovsky", label: "Sureshmi Shlapakovsky — Head of Product Science, AI & Discovery, Audible" },
-          { id: "ashley-scott", label: "Ashley Scott — Data & AI Product Management Principal, PepsiCo" }
-        ]
-      },
-      {
-        id: "cybersecurity",
-        name: "AI Cybersecurity",
-        isNew: false,
-        pass: "DELEGATE · VIP",
-        roles: { it: 1, mgmt: 2, biz: 2 },
-        summary: "AI 모델과 자율 에이전트 보안, AI 기반 사이버 방어, 거버넌스 및 운영 복원력. CISO·CIO·CTO·거버넌스 리더 대상.",
-        roleFit: {
-          it: "IT 1순위 — 에이전틱 AI 보안 위협 대응 및 인프라 보안 아키텍처",
-          mgmt: "경영지원 — 법무·프라이버시·보안 거버넌스 컴플라이언스 연계",
-          biz: "사업지원 — 고객 상담/금융 데이터 유출 방지 및 리스크 통제"
-        },
-        speakers: [
-          { id: "arsh-arora", label: "Arsh Arora — Lead, AI & Cyber IR Operations, McKesson" },
-          { id: "pamela-gupta", label: "Pamela Gupta — Founder & CEO, Trusted AI" }
-        ]
-      },
-      {
-        id: "beyond-scale",
-        name: "Beyond AI at Scale",
-        isNew: false,
-        pass: "DELEGATE · VIP",
-        roles: { mgmt: 1, it: 2, finplus: 2 },
-        summary: "자율 AI 시스템의 전사 운영화. 인프라·거버넌스·운영 모델과 함께 인력 전략(Workforce Strategies)을 전면 재설계하는 핵심 트랙.",
-        roleFit: {
-          mgmt: "경영지원 1순위 — HR 인력 전략, 직무 변화, Infra·거버넌스 체계 구축 직결",
-          it: "IT — 전사 스케일링 인프라 및 에이전틱 AI 거버넌스(GRC)",
-          finplus: "Finance — 전사 AI 운영 모델(Operating Model)과 내부 AI 리터러시 확산 전략"
-        },
-        speakers: [
-          { id: "maryam-ashoori", label: "Dr. Maryam Ashoori — VP, watsonx.governance, IBM (12/10 10:50 확정)" },
-          { id: "jennifer-yang", label: "Jennifer Yang — Global Head of Data Governance (HR/EX), Global Bank" },
-          { id: "anusha-dandapani", label: "Anusha Dandapani — Chief, AI Hub, UNICC" },
-          { id: "jennie-magiera", label: "Jennie Magiera — Global Head of Education Impact, Google" }
-        ]
-      },
-      {
-        id: "data-excellence",
-        name: "Data Excellence",
-        isNew: false,
-        pass: "DELEGATE · VIP",
-        roles: { it: 1, biz: 2, mgmt: 2 },
-        summary: "AI-Ready 데이터 아키텍처, 데이터 거버넌스, 실시간 데이터 활성화, 관측성(Observability) 및 운영 복원력.",
-        roleFit: {
-          it: "IT 1순위 — 엔터프라이즈 데이터 파이프라인·거버넌스·관측성 설계",
-          biz: "사업지원 — 심사·채권·리스크 모델의 기반 데이터 품질 확보",
-          mgmt: "경영지원 — 전사 데이터 프라이버시 및 거버넌스 정책"
-        },
-        speakers: [
-          { id: "wayne-filin-matthews", label: "Wayne Filin-Matthews — SVP, Enterprise Architecture & AI, Disney" },
-          { id: "ryan-hefner", label: "Ryan Hefner — Chief Architect, Vanguard" },
-          { id: "jennifer-yang", label: "Jennifer Yang — Global Head of Data Governance, Global Bank" }
-        ]
-      },
-      {
-        id: "augmented",
-        name: "Augmented Intelligence",
-        isNew: true,
-        pass: "DELEGATE · VIP",
-        roles: { mgmt: 1, biz: 1, finplus: 2 },
-        summary: "AI가 주니어 업무를 대체할 때 어떤 인간 역량·판단력·전문성이 더 가치 있어지는지, 인간-AI 협업 설계를 다루는 2026 신규 트랙.",
-        roleFit: {
-          mgmt: "경영지원 1순위 — HR 채용·평가·육성 체계 및 기업문화 재정의",
-          biz: "사업지원 1순위 — 상담원·심사역의 의사결정 보조(Human-in-the-loop) 설계",
-          finplus: "Finance 추천 — AI 시대에 대체되지 않는 금융 전문가의 판단력·고객 신뢰 역량 조망"
-        },
-        speakers: [
-          { id: "nicole-brown", label: "Nicole Brown — VP of AI Engineering, The Walt Disney Company" },
-          { id: "jennie-magiera", label: "Jennie Magiera — Global Head of Education Impact, Google" }
-        ]
-      },
-      {
-        id: "impact-arena",
-        name: "Impact Arena",
-        isNew: true,
-        pass: "ALL PASSES",
-        roles: { biz: 1, finplus: 1, it: 2, mgmt: 2 },
-        summary: "AI·데이터·클라우드·사이버보안·자동화 전반에서 측정 가능한 ROI를 입증한 실전 기업 도입 케이스 스터디 집중 무대.",
-        roleFit: {
-          biz: "사업지원 1순위 — 자동화 프로젝트의 정량적 ROI 및 현업 정착 사례",
-          finplus: "Finance 1순위 — 추상적 트렌드가 아닌 '숫자로 검증된 AI 투자 성과' 확보 (사내 의사결정·보고서 활용 최적)"
-        },
-        speakers: [
-          { id: "maryam-ashoori", label: "Dr. Maryam Ashoori — VP of Product & Engineering, IBM" },
-          { id: "christie-mealo", label: "Christie Mealo — CTO & Chief AI Officer, Medical Knowledge Group" }
-        ]
-      },
-      {
-        id: "creative-ai",
-        name: "Creative AI",
-        isNew: false,
-        pass: "ALL PASSES",
-        roles: { mgmt: 1 },
-        summary: "브랜드·마케팅·미디어 리더들의 생성형 AI 기반 콘텐츠 제작 워크플로, 대외 커뮤니케이션 및 고객 인게이지먼트 전략.",
-        roleFit: {
-          mgmt: "경영지원(홍보·브랜드) 1순위 — 대외 홍보, 브랜드 트랜스포메이션, 사내외 콘텐츠 제작 효율화"
-        },
-        speakers: [
-          { id: "pooja-chandiramani", label: "Pooja Chandiramani — SVP, Global Media Strategy & Brand Analytics, Coach" },
-          { id: "jeff-matisoff", label: "Jeff Matisoff — CEO North America, The Brandtech Group" },
-          { id: "ritika-gunnar", label: "Ritika Gunnar — Chief Performance Marketing Officer, IBM" }
-        ]
-      },
-      {
-        id: "startup",
-        name: "Start-up & Investor",
-        isNew: false,
-        pass: "ALL PASSES",
-        roles: { finplus: 1, it: 2, biz: 2 },
-        summary: "유망 AI 스타트업 쇼케이스, 전략적 파트너십, 투자자 시그널 및 신흥 엔터프라이즈 솔루션 발굴.",
-        roleFit: {
-          finplus: "Finance 1순위 — 글로벌 투자자들이 주목하는 핀테크·레그테크·버티컬 AI 신흥 주자 스카우팅 (향후 제휴·PoC 후보)",
-          biz: "사업지원 — 상담/심사/리스크 특화 버티컬 AI 솔루션 탐색"
-        },
-        speakers: [
-          { id: null, label: "글로벌 AI 벤처 파운더 & 기관 투자자 (공식 실시간 아젠다 참조)" }
-        ]
-      },
-      {
-        id: "next-gen",
-        name: "Next Generation",
-        isNew: false,
-        pass: "DELEGATE · VIP",
-        roles: { it: 1 },
-        summary: "프런티어 AI 애플리케이션, 차세대 AI 인프라·하드웨어, 프로토타입 및 최신 기술 돌파구 집중 트랙.",
-        roleFit: {
-          it: "IT 1순위 — 차세대 AI 인프라(Dell/NVIDIA, HPE/NVIDIA 등) 및 중장기 기술 로드맵 탐색"
-        },
-        speakers: [
-          { id: "logan-lawler", label: "Logan Lawler — Dell Pro Precision AI Solutions, Dell Technologies" },
-          { id: "eric-petajan", label: "Eric Petajan — Principal Member of Technical Staff, AT&T" }
-        ]
-      },
-      {
-        id: "visionaires",
-        name: "VisionAIres VIP",
-        isNew: false,
-        pass: "VIP ONLY",
-        roles: { finplus: 2 },
-        summary: "VIP All Access 패스 보유 C-Suite 임원 전용 비공개 전략 대담 및 글로벌 동종업계 피어 네트워킹 프로그램.",
-        roleFit: {
-          finplus: "Finance (VIP 패스 보유 시) — 글로벌 금융·엔터프라이즈 임원과의 비공개 라운드테이블 및 피어 네트워킹"
-        },
-        speakers: [
-          { id: "christophe-rougeaux", label: "Christophe Rougeaux — Head of AI Risk Management, TD Bank (VIP 패널)" },
-          { id: "anusha-dandapani", label: "Anusha Dandapani — Chief, AI Hub, UNICC" }
-        ]
-      }
+      { id: "headliners", name: "Headliners Stage", type: "공식 트랙 (1/11)", isNew: false, passReq: "all", depts: ["mgmt", "it", "biz", "finance"], summary: "전사 AI 전략, 운영체제 전환, 책임성(Accountability) 및 ROI 기조 무대 (Hall D)." },
+      { id: "finance", name: "Finance Stage", type: "공식 트랙 (2/11)", isNew: false, passReq: "delegate", depts: ["biz", "finance", "it", "mgmt"], summary: "금융 상품 혁신, 인간 판단력, AI 리스크 관리, 금융 자산 관점 ROI 및 에이전트 감사 입증. (Delegate/VIP 전용)" },
+      { id: "applied-ai", name: "Applied AI", type: "공식 트랙 (3/11)", isNew: true, passReq: "delegate", depts: ["biz", "it", "finance"], summary: "파일럿 함정을 넘어 프로덕션 워크플로에 생성형·에이전틱 AI를 확장하는 실전 트랙." },
+      { id: "cybersecurity", name: "AI Cybersecurity", type: "공식 트랙 (4/11)", isNew: false, passReq: "delegate", depts: ["it", "mgmt", "biz"], summary: "금융 규제 하의 AI 보안 거버넌스(Helaba CISO 등) 및 머신 스피드 위협 방어." },
+      { id: "beyond-scale", name: "Beyond AI at Scale", type: "공식 트랙 (5/11)", isNew: false, passReq: "delegate", depts: ["mgmt", "it", "finance"], summary: "전사 운영 모델, ROI 확장, IBM watsonx.governance·TD Bank 에이전틱 AI 통제 및 인력 전략." },
+      { id: "data-excellence", name: "Data Excellence", type: "공식 트랙 (6/11)", isNew: false, passReq: "delegate", depts: ["it", "biz"], summary: "AI-Ready 데이터 아키텍처, 데이터 거버넌스, 관측성 및 실시간 데이터 활성화." },
+      { id: "augmented", name: "Augmented Intelligence", type: "공식 트랙 (7/11)", isNew: true, passReq: "delegate", depts: ["mgmt", "biz", "finance"], summary: "AI 시대의 인지 비용, HR·인재 육성(ADP·Broadridge), 인간-AI 협업 및 조직 학습 속도." },
+      { id: "creative-ai", name: "Creative AI", type: "공식 트랙 (8/11)", isNew: false, passReq: "all", depts: ["mgmt"], summary: "브랜드 트랜스포메이션(Coach), 생성형 AI 콘텐츠 제작 및 대외 커뮤니케이션 혁신." },
+      { id: "impact-arena", name: "Impact Arena", type: "공식 트랙 (9/11)", isNew: true, passReq: "all", depts: ["biz", "finance", "it"], summary: "TD Bank Layer 6 AI, 보이스/CX 고객 응대 등 측정 가능한 ROI 케이스 스터디 (Expo 패스 입장 가능)." },
+      { id: "next-gen", name: "Next Generation", type: "공식 트랙 (10/11)", isNew: false, passReq: "delegate", depts: ["it"], summary: "프런티어 AI, 차세대 인프라·하드웨어 및 신뢰 기반 신기술 돌파구." },
+      { id: "startup", name: "Start-up & Investor", type: "공식 트랙 (11/11)", isNew: false, passReq: "all", depts: ["finance", "biz", "it"], summary: "17개 유망 AI 스타트업 데모데이, 핀테크·버티컬 AI 및 투자자 시그널 탐색." },
+      { id: "visionaires", name: "VisionAIres VIP Program", type: "별도 VIP 프로그램", isNew: false, passReq: "vip", depts: ["mgmt", "finance"], summary: "11개 정규 트랙과 별도 운영되는 VIP All Access 전용 C-Suite 라운드테이블 및 정책/감사 비공개 세션." }
     ];
 
     // ==================== 2. 상태 관리 ====================
     const state = {
       activeTab: "overview",
       selectedDay: "day1",
-      summitRole: "all",
-      summitDay: "day1",
+      userPass: "delegate",
+      summitSub: "recommend",
+      agendaDay: "day1",
+      agendaHighlight: "all",
+      recDept: "mgmt",
+      recSubfunc: "전체",
+      schedPerson: "group",
+      mySchedule: { mgmt: [], it: [], biz: [] },
       savedTracks: {},
       fontSize: "normal",
       mapFilter: "all",
@@ -1946,6 +2048,15 @@
         if (c) state.checklist = JSON.parse(c);
         const s = localStorage.getItem("nyc_hc2_summit_saved");
         if (s) state.savedTracks = JSON.parse(s);
+        const p = localStorage.getItem("nyc_hc2_pass");
+        if (p && ["vip", "delegate", "expo"].includes(p)) state.userPass = p;
+        const ms = localStorage.getItem("nyc_hc2_mysched");
+        if (ms) {
+          const parsed = JSON.parse(ms);
+          if (parsed && Array.isArray(parsed.mgmt) && Array.isArray(parsed.it) && Array.isArray(parsed.biz)) {
+            state.mySchedule = parsed;
+          }
+        }
       } catch (e) {}
     }
 
@@ -1954,6 +2065,8 @@
         localStorage.setItem("nyc_hc2_font", state.fontSize);
         localStorage.setItem("nyc_hc2_check", JSON.stringify(state.checklist));
         localStorage.setItem("nyc_hc2_summit_saved", JSON.stringify(state.savedTracks));
+        localStorage.setItem("nyc_hc2_pass", state.userPass);
+        localStorage.setItem("nyc_hc2_mysched", JSON.stringify(state.mySchedule));
       } catch (e) {}
     }
 
@@ -1997,159 +2110,447 @@
     }
 
 
-    // ==================== 2B. AI SUMMIT 프로그램 & 펑션별 추천 렌더링 ====================
-    function renderSummitSection() {
-      const role = state.summitRole;
-      const savedIds = Object.keys(state.savedTracks).filter(k => state.savedTracks[k]);
-      const countEl = document.getElementById("summit-saved-count");
-      if (countEl) countEl.textContent = String(savedIds.length);
+    // ==================== 2B. AI SUMMIT CONCIERGE 렌더링 엔진 ====================
+    function toMins(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
 
-      // 1) Role Brief Banner
-      const briefEl = document.getElementById("summit-role-brief");
-      if (role === "saved") {
-        briefEl.innerHTML = `
-          <div class="bg-[#0A0A0A] text-white p-6 space-y-2">
-            <p class="text-[11px] font-extrabold tracking-[0.16em] text-neutral-400 uppercase">MY SHORTLIST</p>
-            <h3 class="text-xl font-extrabold">내가 저장한 관심 트랙 (${savedIds.length}개)</h3>
-            <p class="text-xs sm:text-sm text-neutral-300 leading-relaxed">각 트랙 우측의 <strong>☆ 저장</strong> 버튼을 눌러 본인 출장 동선에 맞는 관심 트랙을 모아두고, 공식 앱에서 세부 세션 시간을 즐겨찾기하세요.</p>
-          </div>
-        `;
-      } else {
-        const info = SUMMIT_ROLES[role] || SUMMIT_ROLES.all;
-        briefEl.innerHTML = `
-          <div class="bg-[#0A0A0A] text-white p-6 sm:p-7 space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-neutral-800">
-              <div>
-                <p class="text-[11px] font-extrabold tracking-[0.16em] text-neutral-400 uppercase">RECOMMENDED FOCUS</p>
-                <h3 class="text-xl sm:text-2xl font-extrabold mt-0.5">${info.label}</h3>
-              </div>
-              <span class="text-xs font-semibold text-neutral-300 bg-neutral-900 border border-neutral-700 px-3 py-1 self-start sm:self-auto">${info.scope}</span>
-            </div>
-            <p class="text-sm text-neutral-200 leading-relaxed">${info.goal}</p>
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <span class="text-[11px] font-extrabold tracking-wider text-neutral-400 uppercase mr-1">1순위 추천 트랙:</span>
-              ${info.primaryStages.map(st => `<span class="px-2.5 py-1 bg-white text-[#111111] text-xs font-extrabold">${st}</span>`).join("")}
-            </div>
-            <p class="text-xs text-neutral-400 pt-1">${info.checklistTip}</p>
-          </div>
-        `;
+    function isPassAllowed(passReq, userPass) {
+      if (passReq === "all") return true;
+      if (passReq === "delegate") return PASS_RANK[userPass] >= PASS_RANK.delegate;
+      if (passReq === "vip") return PASS_RANK[userPass] >= PASS_RANK.vip;
+      return false; // separate invite/paid
+    }
+
+    function passWarningHtml(s) {
+      const allowed = isPassAllowed(s.passReq, state.userPass);
+      if (s.passReq === "separate") {
+        return `<span class="px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-extrabold">⚠️ ${s.statusNote || "별도 등록/초대 필요"}</span>`;
       }
+      if (!allowed) {
+        const reqName = s.passReq === "vip" ? "VIP All Access 전용" : "Delegate / VIP 전용";
+        return `<span class="px-2 py-0.5 bg-red-50 text-red-700 border border-red-300 text-[10px] font-extrabold">⛔ 입장 제한 (${reqName})</span>`;
+      }
+      return `<span class="px-2 py-0.5 bg-[#EDE9E9] text-[#111111] text-[10px] font-bold">✓ 입장 가능 (${PASS_LABEL[s.passReq]})</span>`;
+    }
 
-      // 2) Master Timetable
-      const dayData = SUMMIT_TIMETABLE[state.summitDay] || SUMMIT_TIMETABLE.day1;
-      const ttEl = document.getElementById("summit-timetable");
-      ttEl.innerHTML = `
-        <div class="bg-[#EDE9E9] px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs">
-          <strong class="text-[#111111] tracking-wider uppercase">${dayData.title}</strong>
-          <span class="text-[#7D7D7D]">${dayData.note}</span>
-        </div>
-        <div class="divide-y divide-[#CDCDCD] border-b border-[#CDCDCD]">
-          ${dayData.slots.map(slot => {
-            const activeRoleKey = (role === "saved") ? "all" : role;
-            const roleRecHtml = slot.byRole ? (
-              activeRoleKey === "all"
-                ? `<div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2.5 border-t border-[#EDE9E9]">
-                    <div class="text-xs bg-[#FAFAFA] p-2.5 border-l-2 border-[#111111]"><strong class="text-[#111111]">경영지원:</strong> <span class="text-[#444]">${slot.byRole.mgmt}</span></div>
-                    <div class="text-xs bg-[#FAFAFA] p-2.5 border-l-2 border-[#111111]"><strong class="text-[#111111]">IT:</strong> <span class="text-[#444]">${slot.byRole.it}</span></div>
-                    <div class="text-xs bg-[#FAFAFA] p-2.5 border-l-2 border-[#111111]"><strong class="text-[#111111]">사업지원:</strong> <span class="text-[#444]">${slot.byRole.biz}</span></div>
-                    <div class="text-xs bg-[#FAFAFA] p-2.5 border-l-2 border-[#7D7D7D]"><strong class="text-[#111111]">Finance:</strong> <span class="text-[#444]">${slot.byRole.finplus}</span></div>
-                  </div>`
-                : `<div class="mt-2.5 text-xs bg-[#EDE9E9] p-3 border-l-2 border-[#111111]"><strong class="text-[#111111]">[${SUMMIT_ROLES[activeRoleKey].short} 추천 동선]</strong> <span class="text-[#111111]">${slot.byRole[activeRoleKey]}</span></div>`
-            ) : "";
-            return `
-              <div class="py-4 sm:py-5 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6">
-                <div class="md:col-span-3">
-                  <p class="text-sm font-extrabold text-[#111111] tracking-tight">${slot.time}</p>
-                  <p class="text-[11px] text-[#7D7D7D] mt-0.5">${slot.loc}</p>
-                </div>
-                <div class="md:col-span-9">
-                  <p class="text-base font-extrabold text-[#111111]">${slot.title}</p>
-                  <p class="fs-sub text-[#7D7D7D] mt-1 leading-relaxed">${slot.detail}</p>
-                  ${roleRecHtml}
-                </div>
-              </div>
-            `;
+    function getTotalUniqueSavedCount() {
+      const set = new Set([...state.mySchedule.mgmt, ...state.mySchedule.it, ...state.mySchedule.biz]);
+      return set.size;
+    }
+
+    function renderAddButtons(sessionId) {
+      const depts = [
+        { k: "mgmt", lbl: "경영지원" },
+        { k: "it", lbl: "IT" },
+        { k: "biz", lbl: "사업지원" }
+      ];
+      return `
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[10px] font-bold text-[#7D7D7D] uppercase mr-0.5">일정 담기:</span>
+          ${depts.map(d => {
+            const added = state.mySchedule[d.k].includes(sessionId);
+            return `<button type="button" class="toggle-session-sched px-2 py-1 text-[11px] font-bold border transition-colors ${added ? "bg-[#111111] text-white border-[#111111]" : "bg-white text-[#111111] border-[#CDCDCD] hover:border-[#111111]"}" data-sid="${sessionId}" data-dept="${d.k}">
+              ${added ? "✓ " : "+ "}${d.lbl}
+            </button>`;
           }).join("")}
         </div>
       `;
+    }
 
-      // 3) 12 Tracks & Function-Head Mapping
-      const headingEl = document.getElementById("summit-tracks-heading");
-      let list = [...SUMMIT_TRACKS];
-      if (role === "saved") {
-        headingEl.textContent = `저장한 관심 트랙 (${savedIds.length})`;
-        list = list.filter(t => state.savedTracks[t.id]);
-      } else if (role !== "all") {
-        headingEl.textContent = `${SUMMIT_ROLES[role].label} 맞춤 추천 트랙`;
-        list = list.filter(t => t.roles[role]).sort((a, b) => a.roles[role] - b.roles[role]);
+    function renderSummitSection() {
+      // Sync Pass selector UI
+      document.querySelectorAll("#summit-pass-selector .pass-btn").forEach(b => {
+        const active = b.dataset.pass === state.userPass;
+        b.classList.toggle("bg-white", active);
+        b.classList.toggle("text-[#111111]", active);
+        b.classList.toggle("font-extrabold", active);
+        b.classList.toggle("text-neutral-300", !active);
+      });
+
+      // Sync Subnav & Views
+      document.querySelectorAll("#summit-subnav [data-summit-sub]").forEach(b => {
+        b.classList.toggle("active", b.dataset.summitSub === state.summitSub);
+      });
+      document.querySelectorAll(".summit-subview").forEach(v => {
+        v.classList.toggle("hidden", v.id !== `summit-view-${state.summitSub}`);
+      });
+
+      const badgeEl = document.getElementById("my-sched-badge");
+      if (badgeEl) badgeEl.textContent = String(getTotalUniqueSavedCount());
+
+      if (state.summitSub === "agenda") renderAgendaView();
+      else if (state.summitSub === "recommend") renderRecommendView();
+      else if (state.summitSub === "myschedule") renderMyScheduleView();
+    }
+
+    function renderAgendaView() {
+      // Sync Day tabs
+      document.querySelectorAll("#agenda-day-tabs button").forEach(b => {
+        const active = b.dataset.agendaDay === state.agendaDay;
+        b.classList.toggle("bg-[#111111]", active);
+        b.classList.toggle("text-white", active);
+        b.classList.toggle("border-[#111111]", active);
+        b.classList.toggle("bg-white", !active);
+        b.classList.toggle("text-[#7D7D7D]", !active);
+        b.classList.toggle("border-[#CDCDCD]", !active);
+      });
+      // Sync Highlight buttons
+      document.querySelectorAll("#agenda-highlight-filters button").forEach(b => {
+        const active = b.dataset.agendaHl === state.agendaHighlight;
+        b.classList.toggle("bg-[#111111]", active);
+        b.classList.toggle("text-white", active);
+        b.classList.toggle("border-[#111111]", active);
+        b.classList.toggle("bg-white", !active);
+        b.classList.toggle("text-[#111111]", !active);
+        b.classList.toggle("border-[#CDCDCD]", !active);
+      });
+
+      const noticeEl = document.getElementById("agenda-pass-notice");
+      if (state.userPass === "expo") {
+        noticeEl.innerHTML = `<div class="bg-red-50 border border-red-200 px-4 py-3 text-xs text-red-800 font-semibold">⚠️ 현재 <strong>Expo Pass</strong> 기준입니다. <strong>Finance Stage · Applied AI · AI Cybersecurity · Beyond AI at Scale · Data Excellence · Augmented Intelligence</strong>는 Delegate/VIP 패스 전용이므로 입장 제한 경고가 표시됩니다.</div>`;
+
       } else {
-        headingEl.textContent = "전체 12개 공식 트랙 & 펑션별 추천";
+        noticeEl.innerHTML = "";
       }
 
-      const listEl = document.getElementById("summit-tracks-list");
-      if (list.length === 0) {
-        listEl.innerHTML = `<div class="py-10 text-center text-sm text-[#7D7D7D]">저장된 트랙이 없습니다. 상단 탭에서 트랙을 둘러보고 <strong>☆ 저장</strong>을 눌러보세요.</div>`;
-        return;
-      }
+      const daySessions = SUMMIT_SESSIONS
+        .filter(s => s.day === state.agendaDay)
+        .sort((a, b) => toMins(a.start) - toMins(b.start));
 
-      const roleNameMap = { mgmt: "경영지원", it: "IT", biz: "사업지원", finplus: "Finance" };
-      listEl.innerHTML = list.map(t => {
-        const isSaved = !!state.savedTracks[t.id];
-        const prioBadge = (role !== "all" && role !== "saved" && t.roles[role])
-          ? (t.roles[role] === 1
-              ? `<span class="px-2 py-0.5 bg-[#111111] text-white text-[10px] font-extrabold tracking-wider">1순위 핵심 추천</span>`
-              : `<span class="px-2 py-0.5 bg-[#EDE9E9] text-[#111111] text-[10px] font-extrabold tracking-wider">2순위 연계 추천</span>`)
-          : "";
+      // Group by start-time slot so concurrent sessions appear side-by-side!
+      const groups = [];
+      daySessions.forEach(s => {
+        const key = s.start;
+        let g = groups.find(x => x.start === key);
+        if (!g) { g = { start: key, items: [] }; groups.push(g); }
+        g.items.push(s);
+      });
 
-        const roleTags = Object.entries(t.roles)
-          .sort((a, b) => a[1] - b[1])
-          .map(([rKey, prio]) => {
-            const strong = prio === 1 ? "border-[#111111] text-[#111111] font-extrabold" : "border-[#CDCDCD] text-[#7D7D7D] font-semibold";
-            return `<span class="px-2 py-0.5 border text-[10px] ${strong}">${roleNameMap[rKey]}${prio === 1 ? " ★" : ""}</span>`;
-          }).join("");
+      const container = document.getElementById("agenda-timeline-container");
+      const hl = state.agendaHighlight;
 
-        const fitText = (role !== "all" && role !== "saved" && t.roleFit[role])
-          ? `<p class="text-xs sm:text-sm font-bold text-[#111111] bg-[#EDE9E9] px-3 py-2 mt-2.5">${t.roleFit[role]}</p>`
-          : `<div class="mt-2.5 space-y-1">${Object.entries(t.roleFit).map(([rk, txt]) => `<p class="text-xs text-[#444]">• ${txt}</p>`).join("")}</div>`;
-
+      container.innerHTML = groups.map(g => {
+        const isParallel = g.items.length > 1;
         return `
-          <article class="py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8">
-            <div class="lg:col-span-4 space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-                    ${prioBadge}
-                    ${t.isNew ? `<span class="px-1.5 py-0.5 border border-[#111111] text-[#111111] text-[10px] font-extrabold">NEW 2026</span>` : ""}
-                    <span class="text-[10px] font-bold text-[#7D7D7D] tracking-wider uppercase">${t.pass}</span>
-                  </div>
-                  <h4 class="text-lg sm:text-xl font-extrabold text-[#111111] tracking-tight">${t.name}</h4>
-                </div>
-                <button type="button" class="toggle-save-track shrink-0 px-2.5 py-1 text-xs font-bold border ${isSaved ? "bg-[#111111] text-white border-[#111111]" : "bg-white text-[#111111] border-[#CDCDCD] hover:border-[#111111]"}" data-track-id="${t.id}">
-                  ${isSaved ? "★ 저장됨" : "☆ 저장"}
-                </button>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between border-b-2 border-[#111111] pb-1.5">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg font-extrabold text-[#111111] tracking-tight">${g.start}</span>
+                ${isParallel ? `<span class="px-2 py-0.5 bg-[#EDE9E9] text-[#111111] text-[10px] font-extrabold">동시 진행 ${g.items.length}개 세션 비교</span>` : ""}
               </div>
-              <div class="flex flex-wrap gap-1.5 pt-0.5">${roleTags}</div>
+              <span class="text-[11px] text-[#7D7D7D]">${g.items[0].dateLabel}</span>
             </div>
 
-            <div class="lg:col-span-8 space-y-2">
-              <p class="fs-sub text-[#333] leading-relaxed">${t.summary}</p>
-              ${fitText}
-              <div class="pt-2">
-                <p class="text-[10px] font-extrabold tracking-[0.14em] text-[#7D7D7D] uppercase mb-1.5">2026 주요 확정 연사 · 클릭하여 프로필 및 발표 주제 상세보기</p>
-                <ul class="divide-y divide-[#EDE9E9] border-t border-[#EDE9E9]">
-                  ${t.speakers.map(sp => sp.id
-                    ? `<li class="py-1.5 flex items-center justify-between gap-3">
-                        <span class="text-xs text-[#111111] font-medium">${sp.label}</span>
-                        <button type="button" class="open-speaker-modal shrink-0 px-2 py-0.5 text-[11px] font-bold border border-[#CDCDCD] text-[#111111] hover:bg-[#111111] hover:text-white hover:border-[#111111] transition-colors" data-speaker-id="${sp.id}">상세보기 ↗</button>
-                      </li>`
-                    : `<li class="py-1.5 text-xs text-[#7D7D7D]">${sp.label}</li>`
-                  ).join("")}
-                </ul>
-              </div>
+            <div class="grid grid-cols-1 ${isParallel ? "lg:grid-cols-2" : ""} gap-4">
+              ${g.items.map(s => {
+                const recObj = hl !== "all" ? s.recs[hl] : null;
+                const dimmed = hl !== "all" && !recObj;
+                const tierBadge = recObj
+                  ? `<span class="px-2 py-0.5 text-[10px] font-extrabold ${recObj.tier === "MUST SEE" ? "bg-[#111111] text-white" : recObj.tier === "RECOMMENDED" ? "bg-[#555555] text-white" : "border border-[#111111] text-[#111111]"}">${DEPT_CONFIG[hl].short} · ${recObj.tier}</span>`
+                  : Object.entries(s.recs).map(([dk, rv]) => `<span class="px-1.5 py-0.5 text-[10px] font-bold border ${rv.tier === "MUST SEE" ? "border-[#111111] text-[#111111]" : "border-[#CDCDCD] text-[#7D7D7D]"}">${DEPT_CONFIG[dk].short}${rv.tier === "MUST SEE" ? " ★" : ""}</span>`).join("");
+
+                return `
+                  <article class="border ${recObj ? "border-2 border-[#111111] bg-white" : "border-[#CDCDCD] bg-white"} p-4 sm:p-5 space-y-3 transition-opacity ${dimmed ? "opacity-45" : ""}">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-xs font-extrabold text-[#111111]">${s.start} – ${s.end} · <span class="text-[#7D7D7D]">${s.track}</span></span>
+                      ${passWarningHtml(s)}
+                    </div>
+
+                    <div>
+                      <h4 class="text-base sm:text-lg font-extrabold text-[#111111] leading-snug">${s.title}</h4>
+                      <p class="text-sm text-[#222222] mt-1.5 leading-relaxed">${s.summaryKo}</p>
+                    </div>
+
+                    <div class="text-xs text-[#7D7D7D] space-y-0.5">
+                      <p><strong class="text-[#111111]">장소:</strong> ${s.venue}</p>
+                      <p><strong class="text-[#111111]">연사:</strong> ${s.speakers}</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5">${tierBadge}</div>
+
+                    ${recObj ? `<div class="bg-[#EDE9E9] p-3 text-xs text-[#111111] leading-relaxed"><span class="text-[10px] font-extrabold tracking-[0.14em] uppercase text-[#7D7D7D] block mb-0.5">WHY RECOMMENDED</span><span class="font-semibold">${recObj.reason}</span></div>` : ""}
+
+                    <div class="pt-3 border-t border-[#EDE9E9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                      ${renderAddButtons(s.id)}
+                      <div class="flex items-center gap-3 text-[11px]">
+                        <a href="${s.url}" target="_blank" rel="noopener" class="font-bold underline text-[#111111]">공식 세션 상세 ↗</a>
+                        <span class="text-[#7D7D7D]">확인 ${s.updatedAt.slice(5, 16)}</span>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
             </div>
-          </article>
+          </div>
         `;
       }).join("");
+    }
+
+    function renderRecommendView() {
+      const dept = state.recDept;
+      const cfg = DEPT_CONFIG[dept];
+
+      // Sync Dept buttons
+      document.querySelectorAll("#rec-dept-tabs button").forEach(b => {
+        const active = b.dataset.recDept === dept;
+        b.classList.toggle("bg-[#111111]", active);
+        b.classList.toggle("text-white", active);
+        b.classList.toggle("border-[#111111]", active);
+        b.classList.toggle("bg-white", !active);
+        b.classList.toggle("text-[#111111]", !active);
+        b.classList.toggle("border-[#CDCDCD]", !active);
+      });
+
+      // Render Sub-function chips
+      const chipEl = document.getElementById("rec-subfunc-chips");
+      if (!cfg.subfuncs.includes(state.recSubfunc)) state.recSubfunc = "전체";
+      chipEl.innerHTML = `<span class="text-[11px] font-bold text-[#7D7D7D] mr-1">세부 업무:</span>` + cfg.subfuncs.map(sf => {
+        const active = sf === state.recSubfunc;
+        return `<button type="button" class="rec-subfunc-btn px-3 py-1 text-xs font-bold border ${active ? "bg-[#111111] text-white border-[#111111]" : "bg-[#EDE9E9] text-[#111111] border-transparent hover:border-[#111111]"}" data-subfunc="${sf}">${sf}</button>`;
+      }).join("");
+
+      // Dept Brief + Adjacent Note if applicable (e.g., 채권회수)
+      const adjMsg = cfg.adjacentNote && cfg.adjacentNote[state.recSubfunc]
+        ? `<div class="mt-3 bg-neutral-900 border border-neutral-600 p-3 text-xs text-neutral-200 leading-relaxed">ℹ️ ${cfg.adjacentNote[state.recSubfunc]}</div>`
+        : "";
+      document.getElementById("rec-dept-brief").innerHTML = `
+        <div class="bg-[#0A0A0A] text-white p-5 sm:p-6 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-[11px] font-extrabold tracking-[0.16em] text-neutral-400 uppercase">${cfg.name} · ${state.recSubfunc}</p>
+            <span class="text-[11px] text-neutral-400">현재 패스 필터: <strong class="text-white uppercase">${state.userPass}</strong></span>
+          </div>
+          <p class="text-sm text-neutral-200 leading-relaxed">${cfg.goal}</p>
+          ${adjMsg}
+        </div>
+      `;
+
+      // Filter & sort sessions for this dept & subfunc
+      const tierWeight = { "MUST SEE": 1, "RECOMMENDED": 2, "OPTIONAL": 3 };
+      let matched = SUMMIT_SESSIONS.filter(s => {
+        const r = s.recs[dept];
+        if (!r) return false;
+        if (state.recSubfunc !== "전체" && !r.subfuncs.includes(state.recSubfunc)) return false;
+        return true;
+      }).sort((a, b) => {
+        const aOk = isPassAllowed(a.passReq, state.userPass) ? 0 : 1;
+        const bOk = isPassAllowed(b.passReq, state.userPass) ? 0 : 1;
+        if (aOk !== bOk) return aOk - bOk;
+        const tw = tierWeight[a.recs[dept].tier] - tierWeight[b.recs[dept].tier];
+        if (tw !== 0) return tw;
+        return a.day.localeCompare(b.day) || (toMins(a.start) - toMins(b.start));
+      });
+
+      document.getElementById("rec-sessions-heading").textContent = `${cfg.short} · ${state.recSubfunc} 추천 세션 (${matched.length}건)`;
+
+      const listEl = document.getElementById("rec-sessions-list");
+      if (matched.length === 0) {
+        listEl.innerHTML = `<div class="p-8 border border-[#CDCDCD] text-center text-sm text-[#7D7D7D]">선택한 세부 업무에 직접 매칭된 확정 세션이 없습니다. <strong>전체</strong> 탭으로 전환해 인접 세션을 확인하세요.</div>`;
+      } else {
+        listEl.innerHTML = matched.map(s => {
+          const r = s.recs[dept];
+          const allowed = isPassAllowed(s.passReq, state.userPass);
+          const tierClass = r.tier === "MUST SEE"
+            ? "bg-[#111111] text-white"
+            : r.tier === "RECOMMENDED"
+              ? "bg-[#555555] text-white"
+              : "border border-[#111111] text-[#111111] bg-white";
+          const relBadge = r.direct
+            ? `<span class="px-2 py-0.5 bg-[#EDE9E9] text-[#111111] text-[10px] font-bold">직접 관련</span>`
+            : `<span class="px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">인접 관련</span>`;
+
+          return `
+            <article class="border ${allowed ? "border-[#111111]" : "border-red-300 bg-red-50/20"} p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider ${tierClass}">${r.tier}</span>
+                  ${relBadge}
+                  ${r.subfuncs.map(sf => `<span class="px-2 py-0.5 border border-[#CDCDCD] text-[10px] font-bold text-[#7D7D7D]">${sf}</span>`).join("")}
+                </div>
+                ${passWarningHtml(s)}
+              </div>
+
+              <div>
+                <p class="text-xs font-extrabold text-[#7D7D7D]">${s.dateLabel} · ${s.start}–${s.end} · ${s.track} (${s.venue})</p>
+                <h4 class="text-lg font-extrabold text-[#111111] mt-1 leading-snug">${s.title}</h4>
+                <p class="text-sm text-[#222222] mt-1.5 leading-relaxed">${s.summaryKo}</p>
+                <p class="text-xs text-[#7D7D7D] mt-1"><strong class="text-[#111111]">연사:</strong> ${s.speakers}</p>
+              </div>
+
+              <div class="bg-[#EDE9E9] p-3.5 text-xs sm:text-sm text-[#111111] leading-relaxed">
+                <p class="text-[10px] font-extrabold tracking-[0.14em] uppercase text-[#7D7D7D] mb-1">WHY RECOMMENDED</p>
+                <p class="font-semibold">${r.reason}</p>
+              </div>
+
+              <div class="pt-3 border-t border-[#EDE9E9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                ${renderAddButtons(s.id)}
+                <div class="flex items-center gap-3 text-[11px]">
+                  <a href="${s.url}" target="_blank" rel="noopener" class="font-bold underline text-[#111111]">공식 출처 확인 ↗</a>
+                  <span class="text-[#7D7D7D]">확인: ${s.updatedAt}</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      // Render Track-level Overview (11 Official Tracks + 1 Separate VIP Program)
+      const tracks = SUMMIT_TRACKS.filter(t => t.depts.includes(dept));
+      document.getElementById("rec-tracks-list").innerHTML = tracks.map(t => {
+        const isSaved = !!state.savedTracks[t.id];
+        const ok = isPassAllowed(t.passReq, state.userPass);
+        return `
+          <div class="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[10px] font-extrabold text-[#7D7D7D] uppercase">${t.type}</span>
+                ${t.isNew ? `<span class="px-1.5 py-0.5 border border-[#111111] text-[10px] font-extrabold">NEW 2026</span>` : ""}
+                ${!ok ? `<span class="px-2 py-0.5 bg-red-50 text-red-700 border border-red-200 text-[10px] font-extrabold">⛔ 패스 제한</span>` : ""}
+              </div>
+              <h4 class="text-base font-extrabold text-[#111111]">${t.name}</h4>
+              <p class="text-xs text-[#444]">${t.summary}</p>
+            </div>
+            <button type="button" class="toggle-save-track shrink-0 px-3 py-1.5 text-xs font-bold border ${isSaved ? "bg-[#111111] text-white border-[#111111]" : "bg-white text-[#111111] border-[#CDCDCD] hover:border-[#111111]"}" data-track-id="${t.id}">
+              ${isSaved ? "★ 관심 트랙 저장됨" : "☆ 관심 트랙 저장"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function detectScheduleIssues(sessionList) {
+      // Checks time overlap (conflict) & <10 min transfer between different venues for a single person
+      const conflicts = new Set();
+      const tightTransfers = new Set();
+      const sorted = [...sessionList].sort((a, b) => a.day.localeCompare(b.day) || (toMins(a.start) - toMins(b.start)));
+      for (let i = 0; i < sorted.length; i++) {
+        for (let j = i + 1; j < sorted.length; j++) {
+          const a = sorted[i], b = sorted[j];
+          if (a.day !== b.day) continue;
+          const aEnd = toMins(a.end), bStart = toMins(b.start);
+          if (bStart < aEnd) {
+            conflicts.add(a.id);
+            conflicts.add(b.id);
+          } else if (j === i + 1 && (bStart - aEnd) < 10 && a.venue !== b.venue) {
+            tightTransfers.add(b.id);
+          }
+        }
+      }
+      return { conflicts, tightTransfers };
+    }
+
+    function renderMyScheduleView() {
+      const person = state.schedPerson;
+      document.querySelectorAll("#my-sched-person-tabs button").forEach(b => {
+        const active = b.dataset.schedPerson === person;
+        b.classList.toggle("bg-[#111111]", active);
+        b.classList.toggle("text-white", active);
+        b.classList.toggle("border-[#111111]", active);
+        b.classList.toggle("bg-white", !active);
+        b.classList.toggle("text-[#111111]", !active);
+        b.classList.toggle("border-[#CDCDCD]", !active);
+      });
+
+      const ids = person === "group"
+        ? Array.from(new Set([...state.mySchedule.mgmt, ...state.mySchedule.it, ...state.mySchedule.biz]))
+        : [...state.mySchedule[person]];
+
+      const sessions = ids
+        .map(id => SUMMIT_SESSIONS.find(s => s.id === id))
+        .filter(Boolean)
+        .sort((a, b) => a.day.localeCompare(b.day) || (toMins(a.start) - toMins(b.start)));
+
+      // Conflict & transfer check per individual (for group view, check each person separately!)
+      const perPersonIssues = {
+        mgmt: detectScheduleIssues(state.mySchedule.mgmt.map(id => SUMMIT_SESSIONS.find(s => s.id === id)).filter(Boolean)),
+        it: detectScheduleIssues(state.mySchedule.it.map(id => SUMMIT_SESSIONS.find(s => s.id === id)).filter(Boolean)),
+        biz: detectScheduleIssues(state.mySchedule.biz.map(id => SUMMIT_SESSIONS.find(s => s.id === id)).filter(Boolean))
+      };
+
+      const activeCheckPeople = person === "group" ? ["mgmt", "it", "biz"] : [person];
+      let conflictMsgs = [];
+      let tightMsgs = [];
+      activeCheckPeople.forEach(pk => {
+        if (perPersonIssues[pk].conflicts.size > 0) conflictMsgs.push(`${DEPT_CONFIG[pk].short} 본부장 (${perPersonIssues[pk].conflicts.size}개 세션 시간 충돌)`);
+        if (perPersonIssues[pk].tightTransfers.size > 0) tightMsgs.push(`${DEPT_CONFIG[pk].short} 본부장 (스테이지 이동시간 10분 미만 구간 있음)`);
+      });
+
+      const alertEl = document.getElementById("my-sched-alerts");
+      if (conflictMsgs.length > 0 || tightMsgs.length > 0) {
+        alertEl.innerHTML = `
+          <div class="space-y-2">
+            ${conflictMsgs.length > 0 ? `<div class="bg-red-50 border border-red-300 px-4 py-3 text-xs font-bold text-red-800">⚠️ 시간 충돌 감지: ${conflictMsgs.join(" · ")} — 동일 시간대 세션 중 하나를 조정하세요.</div>` : ""}
+            ${tightMsgs.length > 0 ? `<div class="bg-amber-50 border border-amber-300 px-4 py-3 text-xs font-bold text-amber-900">⏱ 이동시간 촉박 경고: ${tightMsgs.join(" · ")} — Javits Center 홀 간 이동에 최소 10분 여유를 권장합니다.</div>` : ""}
+          </div>
+        `;
+      } else if (sessions.length > 0) {
+        alertEl.innerHTML = `<div class="bg-[#EDE9E9] px-4 py-2.5 text-xs font-bold text-[#111111]">✓ 현재 저장된 일정에 시간 충돌 및 이동시간 부족 구간이 없습니다.</div>`;
+      } else {
+        alertEl.innerHTML = "";
+      }
+
+      const tlEl = document.getElementById("my-sched-timeline");
+      if (sessions.length === 0) {
+        tlEl.innerHTML = `
+          <div class="border border-[#CDCDCD] p-10 text-center space-y-3">
+            <p class="text-sm font-bold text-[#111111]">저장된 세션 일정이 아직 없습니다.</p>
+            <p class="text-xs text-[#7D7D7D]">전체 일정표나 본부별 추천에서 <strong>+ 경영지원 / + IT / + 사업지원</strong>을 누르거나, 우측 상단 <strong>[본부별 MUST SEE 기본 채우기]</strong>를 눌러 바로 시작해 보세요.</p>
+          </div>
+        `;
+      } else {
+        const byDay = {};
+        sessions.forEach(s => { (byDay[s.dateLabel] = byDay[s.dateLabel] || []).push(s); });
+        tlEl.innerHTML = Object.entries(byDay).map(([dLabel, list]) => `
+          <div class="space-y-3">
+            <h4 class="text-sm font-extrabold tracking-wider uppercase text-[#111111] border-b-2 border-[#111111] pb-1.5">${dLabel}</h4>
+            <div class="divide-y divide-[#CDCDCD] border-b border-[#CDCDCD]">
+              ${list.map(s => {
+                const attendees = ["mgmt", "it", "biz"].filter(k => state.mySchedule[k].includes(s.id));
+                const hasConflict = activeCheckPeople.some(pk => state.mySchedule[pk].includes(s.id) && perPersonIssues[pk].conflicts.has(s.id));
+                const hasTight = activeCheckPeople.some(pk => state.mySchedule[pk].includes(s.id) && perPersonIssues[pk].tightTransfers.has(s.id));
+                return `
+                  <div class="py-4 flex flex-col md:flex-row md:items-start md:justify-between gap-3 ${hasConflict ? "bg-red-50/40 px-3" : ""}">
+                    <div class="space-y-1.5">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-sm font-extrabold text-[#111111]">${s.start} – ${s.end}</span>
+                        <span class="text-xs font-bold text-[#7D7D7D]">${s.track} · ${s.venue}</span>
+                        ${hasConflict ? `<span class="px-2 py-0.5 bg-red-600 text-white text-[10px] font-extrabold">⚠️ 시간 충돌</span>` : ""}
+                        ${hasTight ? `<span class="px-2 py-0.5 bg-amber-500 text-white text-[10px] font-extrabold">⏱ 이동시간 촉박</span>` : ""}
+                        ${passWarningHtml(s)}
+                      </div>
+                      <p class="text-base font-extrabold text-[#111111]">${s.title}</p>
+                      <p class="text-xs text-[#7D7D7D]">${s.speakers}</p>
+                      <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span class="text-[10px] font-bold text-[#7D7D7D]">참석 예정:</span>
+                        ${attendees.map(k => `<span class="px-2 py-0.5 bg-[#111111] text-white text-[10px] font-extrabold">${DEPT_CONFIG[k].short} 본부장</span>`).join("")}
+                      </div>
+                    </div>
+                    <div class="shrink-0 flex flex-col items-start md:items-end gap-2">
+                      ${renderAddButtons(s.id)}
+                      <a href="${s.url}" target="_blank" rel="noopener" class="text-[11px] font-bold underline text-[#111111]">공식 세션 링크 ↗</a>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Separate Saved Tracks box
+      const savedTrackObjs = SUMMIT_TRACKS.filter(t => state.savedTracks[t.id]);
+      document.getElementById("my-saved-tracks-box").innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-extrabold uppercase tracking-wider text-[#111111]">★ 저장한 관심 트랙 (${savedTrackObjs.length}) — 세션 일정과 별도 관리</h4>
+          </div>
+          ${savedTrackObjs.length === 0
+            ? `<p class="text-xs text-[#7D7D7D]">저장된 관심 트랙이 없습니다. [본부별 추천] 하단에서 관심 트랙을 저장할 수 있습니다.</p>`
+            : `<div class="flex flex-wrap gap-2">${savedTrackObjs.map(t => `<span class="inline-flex items-center gap-2 px-3 py-1.5 bg-[#EDE9E9] text-xs font-extrabold text-[#111111]">${t.name} <button type="button" class="toggle-save-track text-[#7D7D7D] hover:text-[#111111]" data-track-id="${t.id}">✕</button></span>`).join("")}</div>`
+          }
+        </div>
+      `;
     }
 
     // ==================== 3. ITINERARY 렌더링 (시간·이동 구간 시각화) ====================
@@ -2681,49 +3082,121 @@
         }, 120);
       });
 
-      document.querySelectorAll(".summit-role-jump").forEach(btn => {
+      document.querySelectorAll(".summit-sub-jump").forEach(btn => {
         btn.addEventListener("click", () => {
-          const r = btn.dataset.jumpRole || "all";
-          state.summitRole = r;
-          document.querySelectorAll("#summit-role-filters .filter-tab").forEach(b => b.classList.toggle("active", b.dataset.summitRole === r));
-          renderSummitSection();
+          state.summitSub = btn.dataset.jumpSub || "agenda";
           switchTab("summit");
         });
       });
 
-      document.getElementById("summit-role-filters").addEventListener("click", e => {
-        const btn = e.target.closest("[data-summit-role]");
-        if (!btn) return;
-        state.summitRole = btn.dataset.summitRole;
-        document.querySelectorAll("#summit-role-filters .filter-tab").forEach(b => b.classList.toggle("active", b === btn));
-        renderSummitSection();
-      });
-
-      document.getElementById("summit-day-tabs").addEventListener("click", e => {
-        const btn = e.target.closest("[data-summit-day]");
-        if (!btn) return;
-        state.summitDay = btn.dataset.summitDay;
-        document.querySelectorAll("#summit-day-tabs button").forEach(b => {
-          const active = b === btn;
-          b.classList.toggle("bg-[#111111]", active);
-          b.classList.toggle("text-white", active);
-          b.classList.toggle("border-[#111111]", active);
-          b.classList.toggle("bg-white", !active);
-          b.classList.toggle("text-[#7D7D7D]", !active);
-          b.classList.toggle("border-[#CDCDCD]", !active);
+      document.querySelectorAll(".summit-role-jump").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const r = btn.dataset.jumpRole;
+          state.summitSub = "recommend";
+          state.recDept = (r === "finplus" ? "finance" : r) || "mgmt";
+          state.recSubfunc = "전체";
+          switchTab("summit");
         });
-        renderSummitSection();
       });
 
-      document.getElementById("summit-tracks-list").addEventListener("click", e => {
-        const btn = e.target.closest(".toggle-save-track");
+      document.getElementById("summit-pass-selector").addEventListener("click", e => {
+        const btn = e.target.closest("[data-pass]");
         if (!btn) return;
-        const id = btn.dataset.trackId;
-        state.savedTracks[id] = !state.savedTracks[id];
-        if (!state.savedTracks[id]) delete state.savedTracks[id];
+        state.userPass = btn.dataset.pass;
         saveState();
         renderSummitSection();
-        showToast(state.savedTracks[id] ? "관심 트랙에 저장되었습니다." : "관심 트랙 저장이 해제되었습니다.");
+        showToast(`패스 유형이 ${btn.textContent} 기준으로 적용되었습니다.`);
+      });
+
+      document.getElementById("summit-subnav").addEventListener("click", e => {
+        const btn = e.target.closest("[data-summit-sub]");
+        if (!btn) return;
+        state.summitSub = btn.dataset.summitSub;
+        renderSummitSection();
+      });
+
+      document.getElementById("agenda-day-tabs").addEventListener("click", e => {
+        const btn = e.target.closest("[data-agenda-day]");
+        if (!btn) return;
+        state.agendaDay = btn.dataset.agendaDay;
+        renderAgendaView();
+      });
+
+      document.getElementById("agenda-highlight-filters").addEventListener("click", e => {
+        const btn = e.target.closest("[data-agenda-hl]");
+        if (!btn) return;
+        state.agendaHighlight = btn.dataset.agendaHl;
+        renderAgendaView();
+      });
+
+      document.getElementById("rec-dept-tabs").addEventListener("click", e => {
+        const btn = e.target.closest("[data-rec-dept]");
+        if (!btn) return;
+        state.recDept = btn.dataset.recDept;
+        state.recSubfunc = "전체";
+        renderRecommendView();
+      });
+
+      document.getElementById("rec-subfunc-chips").addEventListener("click", e => {
+        const btn = e.target.closest("[data-subfunc]");
+        if (!btn) return;
+        state.recSubfunc = btn.dataset.subfunc;
+        renderRecommendView();
+      });
+
+      document.getElementById("my-sched-person-tabs").addEventListener("click", e => {
+        const btn = e.target.closest("[data-sched-person]");
+        if (!btn) return;
+        state.schedPerson = btn.dataset.schedPerson;
+        renderMyScheduleView();
+      });
+
+      document.getElementById("preset-recommended-btn").addEventListener("click", () => {
+        ["mgmt", "it", "biz"].forEach(dk => {
+          const mustIds = SUMMIT_SESSIONS
+            .filter(s => s.recs[dk] && s.recs[dk].tier === "MUST SEE" && isPassAllowed(s.passReq, state.userPass))
+            .map(s => s.id);
+          state.mySchedule[dk] = Array.from(new Set([...state.mySchedule[dk], ...mustIds]));
+        });
+        saveState();
+        renderSummitSection();
+        showToast("현재 패스로 입장 가능한 본부별 MUST SEE 세션이 채워졌습니다.");
+      });
+
+      document.getElementById("tab-summit").addEventListener("click", e => {
+        const gotoSub = e.target.closest("[data-goto-sub]");
+        if (gotoSub) {
+          state.summitSub = gotoSub.dataset.gotoSub;
+          renderSummitSection();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        const schedBtn = e.target.closest(".toggle-session-sched");
+        if (schedBtn) {
+          const sid = schedBtn.dataset.sid;
+          const dk = schedBtn.dataset.dept;
+          const arr = state.mySchedule[dk];
+          const idx = arr.indexOf(sid);
+          if (idx >= 0) {
+            arr.splice(idx, 1);
+            showToast(`${DEPT_CONFIG[dk].short} 본부장 일정에서 제거되었습니다.`);
+          } else {
+            arr.push(sid);
+            showToast(`${DEPT_CONFIG[dk].short} 본부장 일정에 추가되었습니다.`);
+          }
+          saveState();
+          renderSummitSection();
+          return;
+        }
+        const trackBtn = e.target.closest(".toggle-save-track");
+        if (trackBtn) {
+          const tid = trackBtn.dataset.trackId;
+          state.savedTracks[tid] = !state.savedTracks[tid];
+          if (!state.savedTracks[tid]) delete state.savedTracks[tid];
+          saveState();
+          renderSummitSection();
+          showToast(state.savedTracks[tid] ? "관심 트랙에 저장되었습니다." : "관심 트랙 저장이 해제되었습니다.");
+        }
       });
 
       document.getElementById("day-selector").addEventListener("click", e => {
@@ -2824,10 +3297,7 @@
         renderChecklistAndPhrases();
       });
 
-      document.getElementById("summit-tracks-list").addEventListener("click", e => {
-        const spBtn = e.target.closest(".open-speaker-modal");
-        if (spBtn) openSpeakerModal(spBtn.dataset.speakerId);
-      });
+
       document.getElementById("close-sp-modal-btn").addEventListener("click", closeSpeakerModal);
       document.getElementById("close-sp-modal-btn-2").addEventListener("click", closeSpeakerModal);
       document.getElementById("speaker-detail-modal").addEventListener("click", e => {
